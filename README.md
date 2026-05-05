@@ -59,8 +59,8 @@ npm run dev
 ## Testes
 
 ```bash
-# Backend (pytest, 46 testes)
-cd backend && source .venv/bin/activate && python -m pytest tests/test_smoke/ -v
+# Backend (pytest, 87 testes — 46 smoke + 41 unit)
+cd backend && source .venv/bin/activate && python -m pytest -v
 
 # Frontend (vitest, 2 testes)
 cd frontend && npm test
