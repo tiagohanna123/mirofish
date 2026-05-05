@@ -1,0 +1,272 @@
+{
+  "graph_id": "mirofish_b23adb46b975453c",
+  "name": "Tiagohanna v2 Granular",
+  "created_at": "2026-05-01T10:27:23",
+  "nodes": [
+    {
+      "uuid": "node_001",
+      "name": "Tiago Hanna",
+      "entity_type": "ContentCreator",
+      "summary": "Criador de conteudo, produtor 360. Voz ironica, debochada. Posta sobre tech, musica, politica, Dota 2, geometria. 573 posts analisados.",
+      "labels": [
+        "ContentCreator"
+      ]
+    },
+    {
+      "uuid": "node_002",
+      "name": "Dev React",
+      "entity_type": "Developer",
+      "summary": "Dev React/TypeScript brasileiro. Stalk: React, Vite, Tailwind. Irrita-se com hype. 30% da audiencia.",
+      "labels": [
+        "Developer"
+      ]
+    },
+    {
+      "uuid": "node_003",
+      "name": "Dev IA",
+      "entity_type": "Developer",
+      "summary": "Engenheiro de ML/IA. Testa modelos, acompanha lancamentos. Cetico com promessas. 15% da audiencia.",
+      "labels": [
+        "Developer"
+      ]
+    },
+    {
+      "uuid": "node_004",
+      "name": "Gamer Dota",
+      "entity_type": "Gamer",
+      "summary": "Jogador brasileiro de Dota 2. Competitivo, comunidade. So engaja com posts de gaming.",
+      "labels": [
+        "Gamer"
+      ]
+    },
+    {
+      "uuid": "node_005",
+      "name": "Musico Khem",
+      "entity_type": "Musician",
+      "summary": "Artista musical independente. Conhece o Khem.app. Busca oportunidades. Profissional informal.",
+      "labels": [
+        "Musician"
+      ]
+    },
+    {
+      "uuid": "node_006",
+      "name": "Critico Politica",
+      "entity_type": "PoliticalCritic",
+      "summary": "Engajado politicamente. Opiniao forte. Comenta sobre economia, governo, BRB. Tom apaixonado.",
+      "labels": [
+        "PoliticalCritic"
+      ]
+    },
+    {
+      "uuid": "node_007",
+      "name": "Criativo Visual",
+      "entity_type": "Creative",
+      "summary": "Artista visual/designer. Interessado em geometria sagrada, fractais, arte generativa.",
+      "labels": [
+        "Creative"
+      ]
+    },
+    {
+      "uuid": "node_008",
+      "name": "Internacional EN",
+      "entity_type": "InternationalUser",
+      "summary": "Seguidor gringo. So ingles. Nao entende PT-BR. Insights universais.",
+      "labels": [
+        "InternationalUser"
+      ]
+    },
+    {
+      "uuid": "node_009",
+      "name": "Pop Consumer",
+      "entity_type": "PopCultureConsumer",
+      "summary": "Acompanha BBB, realities, cultura pop. Comentarios casuais.",
+      "labels": [
+        "PopCultureConsumer"
+      ]
+    },
+    {
+      "uuid": "node_010",
+      "name": "Cinico Ironico",
+      "entity_type": "Person",
+      "summary": "Segue pelo humor acido. Respostas curtas, sarcasticas. 'kkkkkkk'.",
+      "labels": [
+        "Person"
+      ]
+    },
+    {
+      "uuid": "node_011",
+      "name": "Seguidor Fiel",
+      "entity_type": "Person",
+      "summary": "Segue ha anos. LIKE em quase tudo. Apoiador consistente.",
+      "labels": [
+        "Person"
+      ]
+    },
+    {
+      "uuid": "node_012",
+      "name": "Cetico Debater",
+      "entity_type": "Person",
+      "summary": "Segue para discordar. Adora argumentar. Confrontador mas racional.",
+      "labels": [
+        "Person"
+      ]
+    },
+    {
+      "uuid": "node_013",
+      "name": "Leitor Ocasional",
+      "entity_type": "Organization",
+      "summary": "Segue mas raramente interage. Consome passivamente. Audiencia de fundo.",
+      "labels": [
+        "Organization"
+      ]
+    },
+    {
+      "uuid": "node_014",
+      "name": "Khem.app",
+      "entity_type": "Company",
+      "summary": "Plataforma de booking musical. Conecta artistas a contratantes.",
+      "labels": [
+        "Company"
+      ]
+    },
+    {
+      "uuid": "node_015",
+      "name": "Sarau Secreto",
+      "entity_type": "Organization",
+      "summary": "Festival independente. Insight-first. Dados de publico.",
+      "labels": [
+        "Organization"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "uuid": "edge_001",
+      "source_node_uuid": "node_001",
+      "target_node_uuid": "node_002",
+      "edge_type": "FOLLOWS"
+    },
+    {
+      "uuid": "edge_002",
+      "source_node_uuid": "node_001",
+      "target_node_uuid": "node_003",
+      "edge_type": "FOLLOWS"
+    },
+    {
+      "uuid": "edge_003",
+      "source_node_uuid": "node_001",
+      "target_node_uuid": "node_004",
+      "edge_type": "FOLLOWS"
+    },
+    {
+      "uuid": "edge_004",
+      "source_node_uuid": "node_001",
+      "target_node_uuid": "node_005",
+      "edge_type": "FOLLOWS"
+    },
+    {
+      "uuid": "edge_005",
+      "source_node_uuid": "node_001",
+      "target_node_uuid": "node_006",
+      "edge_type": "FOLLOWS"
+    },
+    {
+      "uuid": "edge_006",
+      "source_node_uuid": "node_001",
+      "target_node_uuid": "node_007",
+      "edge_type": "FOLLOWS"
+    },
+    {
+      "uuid": "edge_007",
+      "source_node_uuid": "node_001",
+      "target_node_uuid": "node_008",
+      "edge_type": "FOLLOWS"
+    },
+    {
+      "uuid": "edge_008",
+      "source_node_uuid": "node_001",
+      "target_node_uuid": "node_009",
+      "edge_type": "FOLLOWS"
+    },
+    {
+      "uuid": "edge_009",
+      "source_node_uuid": "node_001",
+      "target_node_uuid": "node_010",
+      "edge_type": "FOLLOWS"
+    },
+    {
+      "uuid": "edge_010",
+      "source_node_uuid": "node_001",
+      "target_node_uuid": "node_011",
+      "edge_type": "FOLLOWS"
+    },
+    {
+      "uuid": "edge_011",
+      "source_node_uuid": "node_001",
+      "target_node_uuid": "node_012",
+      "edge_type": "FOLLOWS"
+    },
+    {
+      "uuid": "edge_012",
+      "source_node_uuid": "node_001",
+      "target_node_uuid": "node_013",
+      "edge_type": "FOLLOWS"
+    },
+    {
+      "uuid": "edge_013",
+      "source_node_uuid": "node_007",
+      "target_node_uuid": "node_014",
+      "edge_type": "SUPPORTS"
+    },
+    {
+      "uuid": "edge_014",
+      "source_node_uuid": "node_001",
+      "target_node_uuid": "node_014",
+      "edge_type": "CREATES"
+    },
+    {
+      "uuid": "edge_015",
+      "source_node_uuid": "node_001",
+      "target_node_uuid": "node_015",
+      "edge_type": "COLLABORATES_WITH"
+    },
+    {
+      "uuid": "edge_016",
+      "source_node_uuid": "node_002",
+      "target_node_uuid": "node_003",
+      "edge_type": "FOLLOWS"
+    },
+    {
+      "uuid": "edge_017",
+      "source_node_uuid": "node_002",
+      "target_node_uuid": "node_001",
+      "edge_type": "LIKES"
+    },
+    {
+      "uuid": "edge_018",
+      "source_node_uuid": "node_011",
+      "target_node_uuid": "node_001",
+      "edge_type": "LIKES"
+    },
+    {
+      "uuid": "edge_019",
+      "source_node_uuid": "node_010",
+      "target_node_uuid": "node_001",
+      "edge_type": "QUOTES"
+    },
+    {
+      "uuid": "edge_020",
+      "source_node_uuid": "node_008",
+      "target_node_uuid": "node_001",
+      "edge_type": "QUOTES"
+    },
+    {
+      "uuid": "edge_021",
+      "source_node_uuid": "node_006",
+      "target_node_uuid": "node_001",
+      "edge_type": "REPLIES_TO"
+    }
+  ],
+  "ontology": null,
+  "episodes": {}
+}

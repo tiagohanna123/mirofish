@@ -1,0 +1,126 @@
+[project]
+name = "mirofish-backend"
+version = "0.2.0"
+description = "MiroFish — Swarm Intelligence Engine: simulate audience reactions, predict outcomes, map public opinion"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "AGPL-3.0" }
+keywords = ["swarm-intelligence", "multi-agent", "oasis", "social-simulation", "graphrag"]
+
+authors = [
+    { name = "666ghj" },
+    { name = "Tiago Hanna", email = "tiagohanna@gmail.com" },
+]
+
+dependencies = [
+    "flask>=3.0.0",
+    "flask-cors>=6.0.0",
+    "openai>=1.0.0",
+    "PyMuPDF>=1.24.0",
+    "charset-normalizer>=3.0.0",
+    "chardet>=5.0.0",
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.0.0",
+]
+
+[project.optional-dependencies]
+oasis = [
+    "camel-oasis==0.2.5",
+    "camel-ai==0.2.78",
+]
+zep = [
+    "zep-cloud==3.13.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=5.0.0",
+    "pytest-mock>=3.14.0",
+    "ruff>=0.5.0",
+    "mypy>=1.10.0",
+    "pre-commit>=3.7.0",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "S", "B", "SIM"]
+ignore = [
+    "E501",  # line-too-long — handled by formatter
+    "E402",  # module-import-not-at-top-of-file — needed for zep mock injection
+    "S101",  # assert — used legitimately in tests
+    "SIM115", # open-file-with-context-handler — false positives in some patterns
+    "S110",  # try-except-pass — simulation logic deliberately skips non-critical errors
+    "E741",  # ambiguous variable name `l` — pervasive in upstream list comprehensions
+    "N801",  # class naming — needed for zep_cloud.external_clients compatibility
+    "N806",  # variable-in-function naming — local constants in simulation code
+    "SIM102", # nested-if — pre-existing upstream code style
+    "B007",  # unused loop variable — loop in simulation uses only edge not score
+    "B904",  # raise without from — pre-existing upstream pattern
+    "S104",  # binding to all interfaces — Flask dev default
+    "S311",  # random for non-crypto — simulation/retry jitter, not security sensitive
+    "S112",  # try-except-continue — simulation gracefully skips non-critical failures
+    "B023",  # function doesn't bind loop variable — pre-existing in simulation runner
+    "S603",  # subprocess call — simulation runner needs process management
+    "S607",  # partial executable path — taskkill on Windows, platform-specific
+    "SIM108", # use ternary — readability preference, pre-existing style
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "lf"
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+ignore_missing_imports = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = false
+disallow_any_unimported = false
+disallow_untyped_defs = false
+no_implicit_optional = true
+check_untyped_defs = false
+follow_imports = "skip"
+
+[[tool.mypy.overrides]]
+module = [
+    "zep_cloud.*",
+    "camel.*",
+    "openai.*",
+    "flask.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests/test_smoke"]
+pythonpath = ["."]
+filterwarnings = [
+    "ignore::DeprecationWarning:flask.*",
+    "ignore::UserWarning:camel.*",
+]
+markers = [
+    "slow: tests that take longer than 10s",
+    "oasis: tests requiring OASIS dependency",
+    "llm: tests that call real LLM endpoints",
+]
+
+[tool.coverage.run]
+source = ["app", "zep_mock.py"]
+omit = [
+    "*/tests/*",
+    ".venv/*",
+]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+]

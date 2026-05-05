@@ -1,0 +1,149 @@
+{
+  "graph_id": "mirofish_0339279dd1144d83",
+  "name": "Tiagohanna Predictions",
+  "created_at": "2026-04-30T23:38:20",
+  "nodes": [
+    {
+      "uuid": "node_001",
+      "name": "Tiago Hanna",
+      "entity_type": "ContentCreator",
+      "summary": "Produtor 360º, criador de conteudo sobre tecnologia, arte e comportamento. Voz ironica, frases curtas, 170+ posts analisados.",
+      "labels": [
+        "ContentCreator"
+      ]
+    },
+    {
+      "uuid": "node_002",
+      "name": "Dev Brasileiro",
+      "entity_type": "Developer",
+      "summary": "Desenvolvedor brasileiro, stack React/TypeScript, interessado em IA, startups e tecnologia. 30% da audiencia.",
+      "labels": [
+        "Developer"
+      ]
+    },
+    {
+      "uuid": "node_003",
+      "name": "Artista Visual",
+      "entity_type": "Artist",
+      "summary": "Artista visual e designer, interessado em geometria sagrada, arte generativa e estetica digital. 25% da audiencia.",
+      "labels": [
+        "Artist"
+      ]
+    },
+    {
+      "uuid": "node_004",
+      "name": "Analista de Comportamento",
+      "entity_type": "BehaviorAnalyst",
+      "summary": "Interessado em psicologia, neuromarketing, comportamento humano e filosofia pratica. 25% da audiencia.",
+      "labels": [
+        "BehaviorAnalyst"
+      ]
+    },
+    {
+      "uuid": "node_005",
+      "name": "Critico Pop",
+      "entity_type": "PopCultureCritic",
+      "summary": "Consumidor de cultura pop, BBB, entretenimento, humor acido. 15% da audiencia. Engajamento alto em topicos quentes.",
+      "labels": [
+        "PopCultureCritic"
+      ]
+    },
+    {
+      "uuid": "node_006",
+      "name": "Seguidor Internacional",
+      "entity_type": "Person",
+      "summary": "Seguidor internacional que consome posts em ingles. Atraido por insights universais. 5% da audiencia.",
+      "labels": [
+        "Person"
+      ]
+    },
+    {
+      "uuid": "node_007",
+      "name": "Khem.app",
+      "entity_type": "OnlinePlatform",
+      "summary": "Plataforma de booking musical. React + Fastify + Prisma. Conecta artistas a contratantes.",
+      "labels": [
+        "OnlinePlatform"
+      ]
+    },
+    {
+      "uuid": "node_008",
+      "name": "Sarau Secreto",
+      "entity_type": "EventProducer",
+      "summary": "Festival independente. Insight-first. Dados de publico via Sympla + bar.",
+      "labels": [
+        "EventProducer"
+      ]
+    },
+    {
+      "uuid": "node_009",
+      "name": "MVS",
+      "entity_type": "ArtCollective",
+      "summary": "Marcelo Valle de Sousa - portfolio de arte. Pinturas, geometria, exposicoes.",
+      "labels": [
+        "ArtCollective"
+      ]
+    },
+    {
+      "uuid": "node_010",
+      "name": "Usuario Comum",
+      "entity_type": "Person",
+      "summary": "Usuario comum do X/Twitter brasileiro. Diversos interesses, consumo passivo e ativo.",
+      "labels": [
+        "Person"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "uuid": "edge_001",
+      "source_node_uuid": "node_002",
+      "target_node_uuid": "node_001",
+      "edge_type": "FOLLOWS"
+    },
+    {
+      "uuid": "edge_002",
+      "source_node_uuid": "node_003",
+      "target_node_uuid": "node_001",
+      "edge_type": "FOLLOWS"
+    },
+    {
+      "uuid": "edge_003",
+      "source_node_uuid": "node_004",
+      "target_node_uuid": "node_001",
+      "edge_type": "FOLLOWS"
+    },
+    {
+      "uuid": "edge_004",
+      "source_node_uuid": "node_005",
+      "target_node_uuid": "node_001",
+      "edge_type": "FOLLOWS"
+    },
+    {
+      "uuid": "edge_005",
+      "source_node_uuid": "node_006",
+      "target_node_uuid": "node_001",
+      "edge_type": "FOLLOWS"
+    },
+    {
+      "uuid": "edge_006",
+      "source_node_uuid": "node_001",
+      "target_node_uuid": "node_007",
+      "edge_type": "CREATES"
+    },
+    {
+      "uuid": "edge_007",
+      "source_node_uuid": "node_001",
+      "target_node_uuid": "node_008",
+      "edge_type": "COLLABORATES_WITH"
+    },
+    {
+      "uuid": "edge_008",
+      "source_node_uuid": "node_003",
+      "target_node_uuid": "node_009",
+      "edge_type": "MEMBER_OF"
+    }
+  ],
+  "ontology": null,
+  "episodes": {}
+}
