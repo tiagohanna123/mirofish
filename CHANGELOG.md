@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] — 2026-05-05
+
+### Added
+
+- **Project formalization complete** — all open-source project artifacts:
+  - `ARCHITECTURE.md` — detailed architecture documentation with layer structure, data flow diagrams, and technical decisions
+  - `SECURITY.md` — vulnerability reporting policy and supported versions
+  - `CODE_OF_CONDUCT.md` — Contributor Covenant v2.0
+  - `PRODUCT-ROADMAP.md` — 4-phase product strategy (Engine → Product → SaaS → Platform)
+  - `.github/dependabot.yml` — automated dependency updates (pip, npm, GitHub Actions)
+  - `docs/` — documentation directory structure
+- **README.md expanded** — added project badges (CI, Python versions, license, Ruff), pre-requisites table, architecture overview, seed document index, and related projects section
+
+### Changed
+
+- **pyproject.toml** — version bumped to 0.3.0
+
+### Fixed
+
+- _None — no code changes in this release, only documentation and project structure._
+
 ## [0.2.0] — 2026-05-05
 
 This is a maintained fork of [666ghj/MiroFish](https://github.com/666ghj/MiroFish) with significant enhancements.
