@@ -97,7 +97,7 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 minversion = "8.0"
-testpaths = ["tests/test_smoke"]
+testpaths = ["tests/test_smoke", "tests/unit"]
 pythonpath = ["."]
 filterwarnings = [
     "ignore::DeprecationWarning:flask.*",
