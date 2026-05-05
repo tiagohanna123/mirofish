@@ -16,16 +16,17 @@ from ..config import Config
 from ..utils.locale import get_locale, set_locale
 from ..utils.logger import get_logger
 
-logger = get_logger('mirofish.zep_graph_memory_updater')
+logger = get_logger("mirofish.zep_graph_memory_updater")
 
 
 @dataclass
 class AgentActivity:
     """Agent活动记录"""
-    platform: str           # twitter / reddit
+
+    platform: str  # twitter / reddit
     agent_id: int
     agent_name: str
-    action_type: str        # CREATE_POST, LIKE_POST, etc.
+    action_type: str  # CREATE_POST, LIKE_POST, etc.
     action_args: dict[str, Any]
     round_num: int
     timestamp: str
@@ -108,7 +109,9 @@ class AgentActivity:
         """引用帖子 - 包含原帖内容、作者信息和引用评论"""
         original_content = self.action_args.get("original_content", "")
         original_author = self.action_args.get("original_author_name", "")
-        quote_content = self.action_args.get("quote_content", "") or self.action_args.get("content", "")
+        quote_content = self.action_args.get("quote_content", "") or self.action_args.get(
+            "content", ""
+        )
 
         base = ""
         if original_content and original_author:
@@ -216,8 +219,8 @@ class ZepGraphMemoryUpdater:
 
     # 平台名称映射（用于控制台显示）
     PLATFORM_DISPLAY_NAMES = {
-        'twitter': '世界1',
-        'reddit': '世界2',
+        "twitter": "世界1",
+        "reddit": "世界2",
     }
 
     # 发送间隔（秒），避免请求过快
@@ -244,8 +247,8 @@ class ZepGraphMemoryUpdater:
 
         # 按平台分组的活动缓冲区（每个平台各自累积到BATCH_SIZE后批量发送）
         self._platform_buffers: dict[str, list[AgentActivity]] = {
-            'twitter': [],
-            'reddit': [],
+            "twitter": [],
+            "reddit": [],
         }
         self._buffer_lock = threading.Lock()
 
@@ -255,12 +258,14 @@ class ZepGraphMemoryUpdater:
 
         # 统计
         self._total_activities = 0  # 实际添加到队列的活动数
-        self._total_sent = 0        # 成功发送到Zep的批次数
+        self._total_sent = 0  # 成功发送到Zep的批次数
         self._total_items_sent = 0  # 成功发送到Zep的活动条数
-        self._failed_count = 0      # 发送失败的批次数
-        self._skipped_count = 0     # 被过滤跳过的活动数（DO_NOTHING）
+        self._failed_count = 0  # 发送失败的批次数
+        self._skipped_count = 0  # 被过滤跳过的活动数（DO_NOTHING）
 
-        logger.info(f"ZepGraphMemoryUpdater 初始化完成: graph_id={graph_id}, batch_size={self.BATCH_SIZE}")
+        logger.info(
+            f"ZepGraphMemoryUpdater 初始化完成: graph_id={graph_id}, batch_size={self.BATCH_SIZE}"
+        )
 
     def _get_platform_display_name(self, platform: str) -> str:
         """获取平台的显示名称"""
@@ -279,7 +284,7 @@ class ZepGraphMemoryUpdater:
             target=self._worker_loop,
             args=(current_locale,),
             daemon=True,
-            name=f"ZepMemoryUpdater-{self.graph_id[:8]}"
+            name=f"ZepMemoryUpdater-{self.graph_id[:8]}",
         )
         self._worker_thread.start()
         logger.info(f"ZepGraphMemoryUpdater 已启动: graph_id={self.graph_id}")
@@ -294,12 +299,14 @@ class ZepGraphMemoryUpdater:
         if self._worker_thread and self._worker_thread.is_alive():
             self._worker_thread.join(timeout=10)
 
-        logger.info(f"ZepGraphMemoryUpdater 已停止: graph_id={self.graph_id}, "
-                   f"total_activities={self._total_activities}, "
-                   f"batches_sent={self._total_sent}, "
-                   f"items_sent={self._total_items_sent}, "
-                   f"failed={self._failed_count}, "
-                   f"skipped={self._skipped_count}")
+        logger.info(
+            f"ZepGraphMemoryUpdater 已停止: graph_id={self.graph_id}, "
+            f"total_activities={self._total_activities}, "
+            f"batches_sent={self._total_sent}, "
+            f"items_sent={self._total_items_sent}, "
+            f"failed={self._failed_count}, "
+            f"skipped={self._skipped_count}"
+        )
 
     def add_activity(self, activity: AgentActivity):
         """
@@ -355,7 +362,7 @@ class ZepGraphMemoryUpdater:
 
         self.add_activity(activity)
 
-    def _worker_loop(self, locale: str = 'zh'):
+    def _worker_loop(self, locale: str = "zh"):
         """后台工作循环 - 按平台批量发送活动到Zep"""
         set_locale(locale)
         while self._running or not self._activity_queue.empty():
@@ -373,8 +380,10 @@ class ZepGraphMemoryUpdater:
 
                         # 检查该平台是否达到批量大小
                         if len(self._platform_buffers[platform]) >= self.BATCH_SIZE:
-                            batch = self._platform_buffers[platform][:self.BATCH_SIZE]
-                            self._platform_buffers[platform] = self._platform_buffers[platform][self.BATCH_SIZE:]
+                            batch = self._platform_buffers[platform][: self.BATCH_SIZE]
+                            self._platform_buffers[platform] = self._platform_buffers[platform][
+                                self.BATCH_SIZE :
+                            ]
                             # 释放锁后再发送
                             self._send_batch_activities(batch, platform)
                             # 发送间隔，避免请求过快
@@ -405,22 +414,22 @@ class ZepGraphMemoryUpdater:
         # 带重试的发送
         for attempt in range(self.MAX_RETRIES):
             try:
-                self.client.graph.add(
-                    graph_id=self.graph_id,
-                    type="text",
-                    data=combined_text
-                )
+                self.client.graph.add(graph_id=self.graph_id, type="text", data=combined_text)
 
                 self._total_sent += 1
                 self._total_items_sent += len(activities)
                 display_name = self._get_platform_display_name(platform)
-                logger.info(f"成功批量发送 {len(activities)} 条{display_name}活动到图谱 {self.graph_id}")
+                logger.info(
+                    f"成功批量发送 {len(activities)} 条{display_name}活动到图谱 {self.graph_id}"
+                )
                 logger.debug(f"批量内容预览: {combined_text[:200]}...")
                 return
 
             except Exception as e:
                 if attempt < self.MAX_RETRIES - 1:
-                    logger.warning(f"批量发送到Zep失败 (尝试 {attempt + 1}/{self.MAX_RETRIES}): {e}")
+                    logger.warning(
+                        f"批量发送到Zep失败 (尝试 {attempt + 1}/{self.MAX_RETRIES}): {e}"
+                    )
                     time.sleep(self.RETRY_DELAY * (attempt + 1))
                 else:
                     logger.error(f"批量发送到Zep失败，已重试{self.MAX_RETRIES}次: {e}")
@@ -460,12 +469,12 @@ class ZepGraphMemoryUpdater:
             "graph_id": self.graph_id,
             "batch_size": self.BATCH_SIZE,
             "total_activities": self._total_activities,  # 添加到队列的活动总数
-            "batches_sent": self._total_sent,            # 成功发送的批次数
-            "items_sent": self._total_items_sent,        # 成功发送的活动条数
-            "failed_count": self._failed_count,          # 发送失败的批次数
-            "skipped_count": self._skipped_count,        # 被过滤跳过的活动数（DO_NOTHING）
+            "batches_sent": self._total_sent,  # 成功发送的批次数
+            "items_sent": self._total_items_sent,  # 成功发送的活动条数
+            "failed_count": self._failed_count,  # 发送失败的批次数
+            "skipped_count": self._skipped_count,  # 被过滤跳过的活动数（DO_NOTHING）
             "queue_size": self._activity_queue.qsize(),
-            "buffer_sizes": buffer_sizes,                # 各平台缓冲区大小
+            "buffer_sizes": buffer_sizes,  # 各平台缓冲区大小
             "running": self._running,
         }
 
@@ -542,7 +551,4 @@ class ZepGraphMemoryManager:
     @classmethod
     def get_all_stats(cls) -> dict[str, dict[str, Any]]:
         """获取所有更新器的统计信息"""
-        return {
-            sim_id: updater.get_stats()
-            for sim_id, updater in cls._updaters.items()
-        }
+        return {sim_id: updater.get_stats() for sim_id, updater in cls._updaters.items()}

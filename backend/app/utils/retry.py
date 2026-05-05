@@ -11,7 +11,7 @@ from typing import Any
 
 from ..utils.logger import get_logger
 
-logger = get_logger('mirofish.retry')
+logger = get_logger("mirofish.retry")
 
 
 def retry_with_backoff(
@@ -21,7 +21,7 @@ def retry_with_backoff(
     backoff_factor: float = 2.0,
     jitter: bool = True,
     exceptions: tuple[type[Exception], ...] = (Exception,),
-    on_retry: Callable[[Exception, int], None] | None = None
+    on_retry: Callable[[Exception, int], None] | None = None,
 ):
     """
     带指数退避的重试装饰器
@@ -40,6 +40,7 @@ def retry_with_backoff(
         def call_llm_api():
             ...
     """
+
     def decorator(func: Callable) -> Callable:
         @functools.wraps(func)
         def wrapper(*args, **kwargs) -> Any:
@@ -54,7 +55,9 @@ def retry_with_backoff(
                     last_exception = e
 
                     if attempt == max_retries:
-                        logger.error(f"函数 {func.__name__} 在 {max_retries} 次重试后仍失败: {str(e)}")
+                        logger.error(
+                            f"函数 {func.__name__} 在 {max_retries} 次重试后仍失败: {str(e)}"
+                        )
                         raise
 
                     # 计算延迟
@@ -76,6 +79,7 @@ def retry_with_backoff(
             raise last_exception
 
         return wrapper
+
     return decorator
 
 
@@ -86,7 +90,7 @@ def retry_with_backoff_async(
     backoff_factor: float = 2.0,
     jitter: bool = True,
     exceptions: tuple[type[Exception], ...] = (Exception,),
-    on_retry: Callable[[Exception, int], None] | None = None
+    on_retry: Callable[[Exception, int], None] | None = None,
 ):
     """
     异步版本的重试装饰器
@@ -107,7 +111,9 @@ def retry_with_backoff_async(
                     last_exception = e
 
                     if attempt == max_retries:
-                        logger.error(f"异步函数 {func.__name__} 在 {max_retries} 次重试后仍失败: {str(e)}")
+                        logger.error(
+                            f"异步函数 {func.__name__} 在 {max_retries} 次重试后仍失败: {str(e)}"
+                        )
                         raise
 
                     current_delay = min(delay, max_delay)
@@ -128,6 +134,7 @@ def retry_with_backoff_async(
             raise last_exception
 
         return wrapper
+
     return decorator
 
 
@@ -141,7 +148,7 @@ class RetryableAPIClient:
         max_retries: int = 3,
         initial_delay: float = 1.0,
         max_delay: float = 30.0,
-        backoff_factor: float = 2.0
+        backoff_factor: float = 2.0,
     ):
         self.max_retries = max_retries
         self.initial_delay = initial_delay
@@ -153,7 +160,7 @@ class RetryableAPIClient:
         func: Callable,
         *args,
         exceptions: tuple[type[Exception], ...] = (Exception,),
-        **kwargs
+        **kwargs,
     ) -> Any:
         """
         执行函数调用并在失败时重试
@@ -185,8 +192,7 @@ class RetryableAPIClient:
                 current_delay = current_delay * (0.5 + random.random())
 
                 logger.warning(
-                    f"API调用第 {attempt + 1} 次尝试失败: {str(e)}, "
-                    f"{current_delay:.1f}秒后重试..."
+                    f"API调用第 {attempt + 1} 次尝试失败: {str(e)}, {current_delay:.1f}秒后重试..."
                 )
 
                 time.sleep(current_delay)
@@ -199,7 +205,7 @@ class RetryableAPIClient:
         items: list,
         process_func: Callable,
         exceptions: tuple[type[Exception], ...] = (Exception,),
-        continue_on_failure: bool = True
+        continue_on_failure: bool = True,
     ) -> tuple[list, list]:
         """
         批量调用并对每个失败项单独重试
@@ -218,23 +224,14 @@ class RetryableAPIClient:
 
         for idx, item in enumerate(items):
             try:
-                result = self.call_with_retry(
-                    process_func,
-                    item,
-                    exceptions=exceptions
-                )
+                result = self.call_with_retry(process_func, item, exceptions=exceptions)
                 results.append(result)
 
             except Exception as e:
                 logger.error(f"处理第 {idx + 1} 项失败: {str(e)}")
-                failures.append({
-                    "index": idx,
-                    "item": item,
-                    "error": str(e)
-                })
+                failures.append({"index": idx, "item": item, "error": str(e)})
 
                 if not continue_on_failure:
                     raise
 
         return results, failures
-

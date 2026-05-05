@@ -15,24 +15,26 @@ from ..utils.locale import t
 
 class TaskStatus(StrEnum):
     """任务状态枚举"""
-    PENDING = "pending"          # 等待中
-    PROCESSING = "processing"    # 处理中
-    COMPLETED = "completed"      # 已完成
-    FAILED = "failed"            # 失败
+
+    PENDING = "pending"  # 等待中
+    PROCESSING = "processing"  # 处理中
+    COMPLETED = "completed"  # 已完成
+    FAILED = "failed"  # 失败
 
 
 @dataclass
 class Task:
     """任务数据类"""
+
     task_id: str
     task_type: str
     status: TaskStatus
     created_at: datetime
     updated_at: datetime
-    progress: int = 0              # 总进度百分比 0-100
-    message: str = ""              # 状态消息
+    progress: int = 0  # 总进度百分比 0-100
+    message: str = ""  # 状态消息
     result: dict | None = None  # 任务结果
-    error: str | None = None    # 错误信息
+    error: str | None = None  # 错误信息
     metadata: dict = field(default_factory=dict)  # 额外元数据
     progress_detail: dict = field(default_factory=dict)  # 详细进度信息
 
@@ -92,7 +94,7 @@ class TaskManager:
             status=TaskStatus.PENDING,
             created_at=now,
             updated_at=now,
-            metadata=metadata or {}
+            metadata=metadata or {},
         )
 
         with self._task_lock:
@@ -113,7 +115,7 @@ class TaskManager:
         message: str | None = None,
         result: dict | None = None,
         error: str | None = None,
-        progress_detail: dict | None = None
+        progress_detail: dict | None = None,
     ):
         """
         更新任务状态
@@ -150,17 +152,14 @@ class TaskManager:
             task_id,
             status=TaskStatus.COMPLETED,
             progress=100,
-            message=t('progress.taskComplete'),
-            result=result
+            message=t("progress.taskComplete"),
+            result=result,
         )
 
     def fail_task(self, task_id: str, error: str):
         """标记任务失败"""
         self.update_task(
-            task_id,
-            status=TaskStatus.FAILED,
-            message=t('progress.taskFailed'),
-            error=error
+            task_id, status=TaskStatus.FAILED, message=t("progress.taskFailed"), error=error
         )
 
     def list_tasks(self, task_type: str | None = None) -> list:
@@ -174,13 +173,15 @@ class TaskManager:
     def cleanup_old_tasks(self, max_age_hours: int = 24):
         """清理旧任务"""
         from datetime import timedelta
+
         cutoff = datetime.now() - timedelta(hours=max_age_hours)
 
         with self._task_lock:
             old_ids = [
-                tid for tid, task in self._tasks.items()
-                if task.created_at < cutoff and task.status in [TaskStatus.COMPLETED, TaskStatus.FAILED]
+                tid
+                for tid, task in self._tasks.items()
+                if task.created_at < cutoff
+                and task.status in [TaskStatus.COMPLETED, TaskStatus.FAILED]
             ]
             for tid in old_ids:
                 del self._tasks[tid]
-

@@ -31,19 +31,19 @@ _cleanup_done = False
 
 # 添加项目路径
 _scripts_dir = os.path.dirname(os.path.abspath(__file__))
-_backend_dir = os.path.abspath(os.path.join(_scripts_dir, '..'))
-_project_root = os.path.abspath(os.path.join(_backend_dir, '..'))
+_backend_dir = os.path.abspath(os.path.join(_scripts_dir, ".."))
+_project_root = os.path.abspath(os.path.join(_backend_dir, ".."))
 sys.path.insert(0, _scripts_dir)
 sys.path.insert(0, _backend_dir)
 
 # 加载项目根目录的 .env 文件（包含 LLM_API_KEY 等配置）
 from dotenv import load_dotenv
 
-_env_file = os.path.join(_project_root, '.env')
+_env_file = os.path.join(_project_root, ".env")
 if os.path.exists(_env_file):
     load_dotenv(_env_file)
 else:
-    _backend_env = os.path.join(_backend_dir, '.env')
+    _backend_env = os.path.join(_backend_dir, ".env")
     if os.path.exists(_backend_env):
         load_dotenv(_backend_env)
 
@@ -55,7 +55,7 @@ import re
 class UnicodeFormatter(logging.Formatter):
     """自定义格式化器，将 Unicode 转义序列转换为可读字符"""
 
-    UNICODE_ESCAPE_PATTERN = re.compile(r'\\u([0-9a-fA-F]{4})')
+    UNICODE_ESCAPE_PATTERN = re.compile(r"\\u([0-9a-fA-F]{4})")
 
     def format(self, record):
         result = super().format(record)
@@ -74,7 +74,9 @@ class MaxTokensWarningFilter(logging.Filter):
 
     def filter(self, record):
         # 过滤掉包含 max_tokens 警告的日志
-        return not ("max_tokens" in record.getMessage() and "Invalid or missing" in record.getMessage())
+        return not (
+            "max_tokens" in record.getMessage() and "Invalid or missing" in record.getMessage()
+        )
 
 
 # 在模块加载时立即添加过滤器，确保在 camel 代码执行前生效
@@ -88,7 +90,7 @@ def setup_oasis_logging(log_dir: str):
     # 清理旧的日志文件
     for f in os.listdir(log_dir):
         old_log = os.path.join(log_dir, f)
-        if os.path.isfile(old_log) and f.endswith('.log'):
+        if os.path.isfile(old_log) and f.endswith(".log"):
             with contextlib.suppress(OSError):
                 os.remove(old_log)
 
@@ -106,7 +108,7 @@ def setup_oasis_logging(log_dir: str):
         logger = logging.getLogger(logger_name)
         logger.setLevel(logging.DEBUG)
         logger.handlers.clear()
-        file_handler = logging.FileHandler(log_file, encoding='utf-8', mode='w')
+        file_handler = logging.FileHandler(log_file, encoding="utf-8", mode="w")
         file_handler.setLevel(logging.DEBUG)
         file_handler.setFormatter(formatter)
         logger.addHandler(file_handler)
@@ -129,8 +131,10 @@ IPC_COMMANDS_DIR = "ipc_commands"
 IPC_RESPONSES_DIR = "ipc_responses"
 ENV_STATUS_FILE = "env_status.json"
 
+
 class CommandType:
     """命令类型常量"""
+
     INTERVIEW = "interview"
     BATCH_INTERVIEW = "batch_interview"
     CLOSE_ENV = "close_env"
@@ -154,11 +158,13 @@ class IPCHandler:
 
     def update_status(self, status: str):
         """更新环境状态"""
-        with open(self.status_file, 'w', encoding='utf-8') as f:
-            json.dump({
-                "status": status,
-                "timestamp": datetime.now().isoformat()
-            }, f, ensure_ascii=False, indent=2)
+        with open(self.status_file, "w", encoding="utf-8") as f:
+            json.dump(
+                {"status": status, "timestamp": datetime.now().isoformat()},
+                f,
+                ensure_ascii=False,
+                indent=2,
+            )
 
     def poll_command(self) -> dict[str, Any] | None:
         """轮询获取待处理命令"""
@@ -168,7 +174,7 @@ class IPCHandler:
         # 获取命令文件（按时间排序）
         command_files = []
         for filename in os.listdir(self.commands_dir):
-            if filename.endswith('.json'):
+            if filename.endswith(".json"):
                 filepath = os.path.join(self.commands_dir, filename)
                 command_files.append((filepath, os.path.getmtime(filepath)))
 
@@ -176,7 +182,7 @@ class IPCHandler:
 
         for filepath, _ in command_files:
             try:
-                with open(filepath, encoding='utf-8') as f:
+                with open(filepath, encoding="utf-8") as f:
                     return json.load(f)
             except (json.JSONDecodeError, OSError):
                 continue
@@ -190,11 +196,11 @@ class IPCHandler:
             "status": status,
             "result": result,
             "error": error,
-            "timestamp": datetime.now().isoformat()
+            "timestamp": datetime.now().isoformat(),
         }
 
         response_file = os.path.join(self.responses_dir, f"{command_id}.json")
-        with open(response_file, 'w', encoding='utf-8') as f:
+        with open(response_file, "w", encoding="utf-8") as f:
             json.dump(response, f, ensure_ascii=False, indent=2)
 
         # 删除命令文件
@@ -215,8 +221,7 @@ class IPCHandler:
 
             # 创建Interview动作
             interview_action = ManualAction(
-                action_type=ActionType.INTERVIEW,
-                action_args={"prompt": prompt}
+                action_type=ActionType.INTERVIEW, action_args={"prompt": prompt}
             )
 
             # 执行Interview
@@ -255,8 +260,7 @@ class IPCHandler:
                 try:
                     agent = self.agent_graph.get_agent(agent_id)
                     actions[agent] = ManualAction(
-                        action_type=ActionType.INTERVIEW,
-                        action_args={"prompt": prompt}
+                        action_type=ActionType.INTERVIEW, action_args={"prompt": prompt}
                     )
                     agent_prompts[agent_id] = prompt
                 except Exception as e:
@@ -275,10 +279,11 @@ class IPCHandler:
                 result = self._get_interview_result(agent_id)
                 results[agent_id] = result
 
-            self.send_response(command_id, "completed", result={
-                "interviews_count": len(results),
-                "results": results
-            })
+            self.send_response(
+                command_id,
+                "completed",
+                result={"interviews_count": len(results), "results": results},
+            )
             print(f"  批量Interview完成: {len(results)} 个Agent")
             return True
 
@@ -292,11 +297,7 @@ class IPCHandler:
         """从数据库获取最新的Interview结果"""
         db_path = os.path.join(self.simulation_dir, "twitter_simulation.db")
 
-        result = {
-            "agent_id": agent_id,
-            "response": None,
-            "timestamp": None
-        }
+        result = {"agent_id": agent_id, "response": None, "timestamp": None}
 
         if not os.path.exists(db_path):
             return result
@@ -306,13 +307,16 @@ class IPCHandler:
             cursor = conn.cursor()
 
             # 查询最新的Interview记录
-            cursor.execute("""
+            cursor.execute(
+                """
                 SELECT user_id, info, created_at
                 FROM trace
                 WHERE action = ? AND user_id = ?
                 ORDER BY created_at DESC
                 LIMIT 1
-            """, (ActionType.INTERVIEW.value, agent_id))
+            """,
+                (ActionType.INTERVIEW.value, agent_id),
+            )
 
             row = cursor.fetchone()
             if row:
@@ -349,18 +353,11 @@ class IPCHandler:
         print(f"\n收到IPC命令: {command_type}, id={command_id}")
 
         if command_type == CommandType.INTERVIEW:
-            await self.handle_interview(
-                command_id,
-                args.get("agent_id", 0),
-                args.get("prompt", "")
-            )
+            await self.handle_interview(command_id, args.get("agent_id", 0), args.get("prompt", ""))
             return True
 
         elif command_type == CommandType.BATCH_INTERVIEW:
-            await self.handle_batch_interview(
-                command_id,
-                args.get("interviews", [])
-            )
+            await self.handle_batch_interview(command_id, args.get("interviews", []))
             return True
 
         elif command_type == CommandType.CLOSE_ENV:
@@ -404,7 +401,7 @@ class TwitterSimulationRunner:
 
     def _load_config(self) -> dict[str, Any]:
         """加载配置文件"""
-        with open(self.config_path, encoding='utf-8') as f:
+        with open(self.config_path, encoding="utf-8") as f:
             return json.load(f)
 
     def _get_profile_path(self) -> str:
@@ -443,19 +440,16 @@ class TwitterSimulationRunner:
         if llm_base_url:
             os.environ["OPENAI_API_BASE_URL"] = llm_base_url
 
-        print(f"LLM配置: model={llm_model}, base_url={llm_base_url[:40] if llm_base_url else '默认'}...")
+        print(
+            f"LLM配置: model={llm_model}, base_url={llm_base_url[:40] if llm_base_url else '默认'}..."
+        )
 
         return ModelFactory.create(
             model_platform=ModelPlatformType.OPENAI,
             model_type=llm_model,
         )
 
-    def _get_active_agents_for_round(
-        self,
-        env,
-        current_hour: int,
-        round_num: int
-    ) -> list:
+    def _get_active_agents_for_round(self, env, current_hour: int, round_num: int) -> list:
         """
         根据时间和配置决定本轮激活哪些Agent
 
@@ -503,10 +497,9 @@ class TwitterSimulationRunner:
                 candidates.append(agent_id)
 
         # 随机选择
-        selected_ids = random.sample(
-            candidates,
-            min(target_count, len(candidates))
-        ) if candidates else []
+        selected_ids = (
+            random.sample(candidates, min(target_count, len(candidates))) if candidates else []
+        )
 
         # 转换为Agent对象
         active_agents = []
@@ -545,7 +538,9 @@ class TwitterSimulationRunner:
             original_rounds = total_rounds
             total_rounds = min(total_rounds, max_rounds)
             if total_rounds < original_rounds:
-                print(f"\n轮数已截断: {original_rounds} -> {total_rounds} (max_rounds={max_rounds})")
+                print(
+                    f"\n轮数已截断: {original_rounds} -> {total_rounds} (max_rounds={max_rounds})"
+                )
 
         print("\n模拟参数:")
         print(f"  - 总模拟时长: {total_hours}小时")
@@ -607,8 +602,7 @@ class TwitterSimulationRunner:
                 try:
                     agent = self.env.agent_graph.get_agent(agent_id)
                     initial_actions[agent] = ManualAction(
-                        action_type=ActionType.CREATE_POST,
-                        action_args={"content": content}
+                        action_type=ActionType.CREATE_POST, action_args={"content": content}
                     )
                 except Exception as e:
                     print(f"  警告: 无法为Agent {agent_id}创建初始帖子: {e}")
@@ -628,18 +622,13 @@ class TwitterSimulationRunner:
             simulated_day = simulated_minutes // (60 * 24) + 1
 
             # 获取本轮激活的Agent
-            active_agents = self._get_active_agents_for_round(
-                self.env, simulated_hour, round_num
-            )
+            active_agents = self._get_active_agents_for_round(self.env, simulated_hour, round_num)
 
             if not active_agents:
                 continue
 
             # 构建动作
-            actions = {
-                agent: LLMAction()
-                for _, agent in active_agents
-            }
+            actions = {agent: LLMAction() for _, agent in active_agents}
 
             # 执行动作
             await self.env.step(actions)
@@ -648,10 +637,12 @@ class TwitterSimulationRunner:
             if (round_num + 1) % 10 == 0 or round_num == 0:
                 elapsed = (datetime.now() - start_time).total_seconds()
                 progress = (round_num + 1) / total_rounds * 100
-                print(f"  [Day {simulated_day}, {simulated_hour:02d}:00] "
-                      f"Round {round_num + 1}/{total_rounds} ({progress:.1f}%) "
-                      f"- {len(active_agents)} agents active "
-                      f"- elapsed: {elapsed:.1f}s")
+                print(
+                    f"  [Day {simulated_day}, {simulated_hour:02d}:00] "
+                    f"Round {round_num + 1}/{total_rounds} ({progress:.1f}%) "
+                    f"- {len(active_agents)} agents active "
+                    f"- elapsed: {elapsed:.1f}s"
+                )
 
         total_elapsed = (datetime.now() - start_time).total_seconds()
         print("\n模拟循环完成!")
@@ -696,24 +687,18 @@ class TwitterSimulationRunner:
 
 
 async def main():
-    parser = argparse.ArgumentParser(description='OASIS Twitter模拟')
+    parser = argparse.ArgumentParser(description="OASIS Twitter模拟")
     parser.add_argument(
-        '--config',
-        type=str,
-        required=True,
-        help='配置文件路径 (simulation_config.json)'
+        "--config", type=str, required=True, help="配置文件路径 (simulation_config.json)"
     )
     parser.add_argument(
-        '--max-rounds',
-        type=int,
-        default=None,
-        help='最大模拟轮数（可选，用于截断过长的模拟）'
+        "--max-rounds", type=int, default=None, help="最大模拟轮数（可选，用于截断过长的模拟）"
     )
     parser.add_argument(
-        '--no-wait',
-        action='store_true',
+        "--no-wait",
+        action="store_true",
         default=False,
-        help='模拟完成后立即关闭环境，不进入等待命令模式'
+        help="模拟完成后立即关闭环境，不进入等待命令模式",
     )
 
     args = parser.parse_args()
@@ -730,10 +715,7 @@ async def main():
     simulation_dir = os.path.dirname(args.config) or "."
     setup_oasis_logging(os.path.join(simulation_dir, "log"))
 
-    runner = TwitterSimulationRunner(
-        config_path=args.config,
-        wait_for_commands=not args.no_wait
-    )
+    runner = TwitterSimulationRunner(config_path=args.config, wait_for_commands=not args.no_wait)
     await runner.run(max_rounds=args.max_rounds)
 
 
@@ -742,6 +724,7 @@ def setup_signal_handlers():
     设置信号处理器，确保收到 SIGTERM/SIGINT 时能够正确退出
     让程序有机会正常清理资源（关闭数据库、环境等）
     """
+
     def signal_handler(signum, frame):
         global _cleanup_done
         sig_name = "SIGTERM" if signum == signal.SIGTERM else "SIGINT"

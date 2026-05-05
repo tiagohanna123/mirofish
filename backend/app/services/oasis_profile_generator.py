@@ -24,12 +24,13 @@ from ..utils.locale import get_language_instruction, get_locale, set_locale, t
 from ..utils.logger import get_logger
 from .zep_entity_reader import EntityNode
 
-logger = get_logger('mirofish.oasis_profile')
+logger = get_logger("mirofish.oasis_profile")
 
 
 @dataclass
 class OasisAgentProfile:
     """OASIS Agent Profile数据结构"""
+
     # 通用字段
     user_id: int
     user_name: str
@@ -155,28 +156,64 @@ class OasisProfileGenerator:
 
     # MBTI类型列表
     MBTI_TYPES = [
-        "INTJ", "INTP", "ENTJ", "ENTP",
-        "INFJ", "INFP", "ENFJ", "ENFP",
-        "ISTJ", "ISFJ", "ESTJ", "ESFJ",
-        "ISTP", "ISFP", "ESTP", "ESFP"
+        "INTJ",
+        "INTP",
+        "ENTJ",
+        "ENTP",
+        "INFJ",
+        "INFP",
+        "ENFJ",
+        "ENFP",
+        "ISTJ",
+        "ISFJ",
+        "ESTJ",
+        "ESFJ",
+        "ISTP",
+        "ISFP",
+        "ESTP",
+        "ESFP",
     ]
 
     # 常见国家列表
     COUNTRIES = [
-        "China", "US", "UK", "Japan", "Germany", "France",
-        "Canada", "Australia", "Brazil", "India", "South Korea"
+        "China",
+        "US",
+        "UK",
+        "Japan",
+        "Germany",
+        "France",
+        "Canada",
+        "Australia",
+        "Brazil",
+        "India",
+        "South Korea",
     ]
 
     # 个人类型实体（需要生成具体人设）
     INDIVIDUAL_ENTITY_TYPES = [
-        "student", "alumni", "professor", "person", "publicfigure",
-        "expert", "faculty", "official", "journalist", "activist"
+        "student",
+        "alumni",
+        "professor",
+        "person",
+        "publicfigure",
+        "expert",
+        "faculty",
+        "official",
+        "journalist",
+        "activist",
     ]
 
     # 群体/机构类型实体（需要生成群体代表人设）
     GROUP_ENTITY_TYPES = [
-        "university", "governmentagency", "organization", "ngo",
-        "mediaoutlet", "company", "institution", "group", "community"
+        "university",
+        "governmentagency",
+        "organization",
+        "ngo",
+        "mediaoutlet",
+        "company",
+        "institution",
+        "group",
+        "community",
     ]
 
     def __init__(
@@ -185,7 +222,7 @@ class OasisProfileGenerator:
         base_url: str | None = None,
         model_name: str | None = None,
         zep_api_key: str | None = None,
-        graph_id: str | None = None
+        graph_id: str | None = None,
     ):
         self.api_key = api_key or Config.LLM_API_KEY
         self.base_url = base_url or Config.LLM_BASE_URL
@@ -194,10 +231,7 @@ class OasisProfileGenerator:
         if not self.api_key:
             raise ValueError("LLM_API_KEY 未配置")
 
-        self.client = OpenAI(
-            api_key=self.api_key,
-            base_url=self.base_url
-        )
+        self.client = OpenAI(api_key=self.api_key, base_url=self.base_url)
 
         # Zep客户端用于检索丰富上下文
         self.zep_api_key = zep_api_key or Config.ZEP_API_KEY
@@ -211,10 +245,7 @@ class OasisProfileGenerator:
                 logger.warning(f"Zep客户端初始化失败: {e}")
 
     def generate_profile_from_entity(
-        self,
-        entity: EntityNode,
-        user_id: int,
-        use_llm: bool = True
+        self, entity: EntityNode, user_id: int, use_llm: bool = True
     ) -> OasisAgentProfile:
         """
         从Zep实体生成OASIS Agent Profile
@@ -243,7 +274,7 @@ class OasisProfileGenerator:
                 entity_type=entity_type,
                 entity_summary=entity.summary,
                 entity_attributes=entity.attributes,
-                context=context
+                context=context,
             )
         else:
             # 使用规则生成基础人设
@@ -251,7 +282,7 @@ class OasisProfileGenerator:
                 entity_name=name,
                 entity_type=entity_type,
                 entity_summary=entity.summary,
-                entity_attributes=entity.attributes
+                entity_attributes=entity.attributes,
             )
 
         return OasisAgentProfile(
@@ -278,7 +309,7 @@ class OasisProfileGenerator:
         """生成用户名"""
         # 移除特殊字符，转换为小写
         username = name.lower().replace(" ", "_")
-        username = ''.join(c for c in username if c.isalnum() or c == '_')
+        username = "".join(c for c in username if c.isalnum() or c == "_")
 
         # 添加随机后缀避免重复
         suffix = random.randint(100, 999)
@@ -304,18 +335,14 @@ class OasisProfileGenerator:
 
         entity_name = entity.name
 
-        results = {
-            "facts": [],
-            "node_summaries": [],
-            "context": ""
-        }
+        results = {"facts": [], "node_summaries": [], "context": ""}
 
         # 必须有graph_id才能进行搜索
         if not self.graph_id:
             logger.debug("跳过Zep检索：未设置graph_id")
             return results
 
-        comprehensive_query = t('progress.zepSearchQuery', name=entity_name)
+        comprehensive_query = t("progress.zepSearchQuery", name=entity_name)
 
         def search_edges():
             """搜索边（事实/关系）- 带重试机制"""
@@ -329,7 +356,7 @@ class OasisProfileGenerator:
                         graph_id=self.graph_id,
                         limit=30,
                         scope="edges",
-                        reranker="rrf"
+                        reranker="rrf",
                     )
                 except Exception as e:
                     if attempt < max_retries - 1:
@@ -352,11 +379,13 @@ class OasisProfileGenerator:
                         graph_id=self.graph_id,
                         limit=20,
                         scope="nodes",
-                        reranker="rrf"
+                        reranker="rrf",
                     )
                 except Exception as e:
                     if attempt < max_retries - 1:
-                        logger.debug(f"Zep节点搜索第 {attempt + 1} 次失败: {str(e)[:80]}, 重试中...")
+                        logger.debug(
+                            f"Zep节点搜索第 {attempt + 1} 次失败: {str(e)[:80]}, 重试中..."
+                        )
                         time.sleep(delay)
                         delay *= 2
                     else:
@@ -375,31 +404,37 @@ class OasisProfileGenerator:
 
             # 处理边搜索结果
             all_facts = set()
-            if edge_result and hasattr(edge_result, 'edges') and edge_result.edges:
+            if edge_result and hasattr(edge_result, "edges") and edge_result.edges:
                 for edge in edge_result.edges:
-                    if hasattr(edge, 'fact') and edge.fact:
+                    if hasattr(edge, "fact") and edge.fact:
                         all_facts.add(edge.fact)
             results["facts"] = list(all_facts)
 
             # 处理节点搜索结果
             all_summaries = set()
-            if node_result and hasattr(node_result, 'nodes') and node_result.nodes:
+            if node_result and hasattr(node_result, "nodes") and node_result.nodes:
                 for node in node_result.nodes:
-                    if hasattr(node, 'summary') and node.summary:
+                    if hasattr(node, "summary") and node.summary:
                         all_summaries.add(node.summary)
-                    if hasattr(node, 'name') and node.name and node.name != entity_name:
+                    if hasattr(node, "name") and node.name and node.name != entity_name:
                         all_summaries.add(f"相关实体: {node.name}")
             results["node_summaries"] = list(all_summaries)
 
             # 构建综合上下文
             context_parts = []
             if results["facts"]:
-                context_parts.append("事实信息:\n" + "\n".join(f"- {f}" for f in results["facts"][:20]))
+                context_parts.append(
+                    "事实信息:\n" + "\n".join(f"- {f}" for f in results["facts"][:20])
+                )
             if results["node_summaries"]:
-                context_parts.append("相关实体:\n" + "\n".join(f"- {s}" for s in results["node_summaries"][:10]))
+                context_parts.append(
+                    "相关实体:\n" + "\n".join(f"- {s}" for s in results["node_summaries"][:10])
+                )
             results["context"] = "\n\n".join(context_parts)
 
-            logger.info(f"Zep混合检索完成: {entity_name}, 获取 {len(results['facts'])} 条事实, {len(results['node_summaries'])} 个相关节点")
+            logger.info(
+                f"Zep混合检索完成: {entity_name}, 获取 {len(results['facts'])} 条事实, {len(results['node_summaries'])} 个相关节点"
+            )
 
         except concurrent.futures.TimeoutError:
             logger.warning(f"Zep检索超时 ({entity_name})")
@@ -476,10 +511,15 @@ class OasisProfileGenerator:
             # 去重：排除已存在的事实
             new_facts = [f for f in zep_results["facts"] if f not in existing_facts]
             if new_facts:
-                context_parts.append("### Zep检索到的事实信息\n" + "\n".join(f"- {f}" for f in new_facts[:15]))
+                context_parts.append(
+                    "### Zep检索到的事实信息\n" + "\n".join(f"- {f}" for f in new_facts[:15])
+                )
 
         if zep_results.get("node_summaries"):
-            context_parts.append("### Zep检索到的相关节点\n" + "\n".join(f"- {s}" for s in zep_results["node_summaries"][:10]))
+            context_parts.append(
+                "### Zep检索到的相关节点\n"
+                + "\n".join(f"- {s}" for s in zep_results["node_summaries"][:10])
+            )
 
         return "\n\n".join(context_parts)
 
@@ -497,7 +537,7 @@ class OasisProfileGenerator:
         entity_type: str,
         entity_summary: str,
         entity_attributes: dict[str, Any],
-        context: str
+        context: str,
     ) -> dict[str, Any]:
         """
         使用LLM生成非常详细的人设
@@ -528,10 +568,10 @@ class OasisProfileGenerator:
                     model=self.model_name,
                     messages=[
                         {"role": "system", "content": self._get_system_prompt(is_individual)},
-                        {"role": "user", "content": prompt}
+                        {"role": "user", "content": prompt},
                     ],
                     response_format={"type": "json_object"},
-                    temperature=0.7 - (attempt * 0.1)  # 每次重试降低温度
+                    temperature=0.7 - (attempt * 0.1),  # 每次重试降低温度
                     # 不设置max_tokens，让LLM自由发挥
                 )
 
@@ -539,8 +579,8 @@ class OasisProfileGenerator:
 
                 # 检查是否被截断（finish_reason不是'stop'）
                 finish_reason = response.choices[0].finish_reason
-                if finish_reason == 'length':
-                    logger.warning(f"LLM输出被截断 (attempt {attempt+1}), 尝试修复...")
+                if finish_reason == "length":
+                    logger.warning(f"LLM输出被截断 (attempt {attempt + 1}), 尝试修复...")
                     content = self._fix_truncated_json(content)
 
                 # 尝试解析JSON
@@ -549,14 +589,18 @@ class OasisProfileGenerator:
 
                     # 验证必需字段
                     if "bio" not in result or not result["bio"]:
-                        result["bio"] = entity_summary[:200] if entity_summary else f"{entity_type}: {entity_name}"
+                        result["bio"] = (
+                            entity_summary[:200]
+                            if entity_summary
+                            else f"{entity_type}: {entity_name}"
+                        )
                     if "persona" not in result or not result["persona"]:
                         result["persona"] = entity_summary or f"{entity_name}是一个{entity_type}。"
 
                     return result
 
                 except json.JSONDecodeError as je:
-                    logger.warning(f"JSON解析失败 (attempt {attempt+1}): {str(je)[:80]}")
+                    logger.warning(f"JSON解析失败 (attempt {attempt + 1}): {str(je)[:80]}")
 
                     # 尝试修复JSON
                     result = self._try_fix_json(content, entity_name, entity_type, entity_summary)
@@ -567,9 +611,10 @@ class OasisProfileGenerator:
                     last_error = je
 
             except Exception as e:
-                logger.warning(f"LLM调用失败 (attempt {attempt+1}): {str(e)[:80]}")
+                logger.warning(f"LLM调用失败 (attempt {attempt + 1}): {str(e)[:80]}")
                 last_error = e
                 import time
+
                 time.sleep(1 * (attempt + 1))  # 指数退避
 
         logger.warning(f"LLM生成人设失败（{max_attempts}次尝试）: {last_error}, 使用规则生成")
@@ -584,8 +629,8 @@ class OasisProfileGenerator:
         content = content.strip()
 
         # 计算未闭合的括号
-        open_braces = content.count('{') - content.count('}')
-        open_brackets = content.count('[') - content.count(']')
+        open_braces = content.count("{") - content.count("}")
+        open_brackets = content.count("[") - content.count("]")
 
         # 检查是否有未闭合的字符串
         # 简单检查：如果最后一个引号后没有逗号或闭合括号，可能是字符串被截断
@@ -594,12 +639,14 @@ class OasisProfileGenerator:
             content += '"'
 
         # 闭合括号
-        content += ']' * open_brackets
-        content += '}' * open_braces
+        content += "]" * open_brackets
+        content += "}" * open_braces
 
         return content
 
-    def _try_fix_json(self, content: str, entity_name: str, entity_type: str, entity_summary: str = "") -> dict[str, Any]:
+    def _try_fix_json(
+        self, content: str, entity_name: str, entity_type: str, entity_summary: str = ""
+    ) -> dict[str, Any]:
         """尝试修复损坏的JSON"""
         import re
 
@@ -607,7 +654,7 @@ class OasisProfileGenerator:
         content = self._fix_truncated_json(content)
 
         # 2. 尝试提取JSON部分
-        json_match = re.search(r'\{[\s\S]*\}', content)
+        json_match = re.search(r"\{[\s\S]*\}", content)
         if json_match:
             json_str = json_match.group()
 
@@ -616,9 +663,9 @@ class OasisProfileGenerator:
             def fix_string_newlines(match):
                 s = match.group(0)
                 # 替换字符串内的实际换行符为空格
-                s = s.replace('\n', ' ').replace('\r', ' ')
+                s = s.replace("\n", " ").replace("\r", " ")
                 # 替换多余空格
-                s = re.sub(r'\s+', ' ', s)
+                s = re.sub(r"\s+", " ", s)
                 return s
 
             # 匹配JSON字符串值
@@ -633,9 +680,9 @@ class OasisProfileGenerator:
                 # 5. 如果还是失败，尝试更激进的修复
                 try:
                     # 移除所有控制字符
-                    json_str = re.sub(r'[\x00-\x1f\x7f-\x9f]', ' ', json_str)
+                    json_str = re.sub(r"[\x00-\x1f\x7f-\x9f]", " ", json_str)
                     # 替换所有连续空白
-                    json_str = re.sub(r'\s+', ' ', json_str)
+                    json_str = re.sub(r"\s+", " ", json_str)
                     result = json.loads(json_str)
                     result["_fixed"] = True
                     return result
@@ -646,23 +693,27 @@ class OasisProfileGenerator:
         bio_match = re.search(r'"bio"\s*:\s*"([^"]*)"', content)
         persona_match = re.search(r'"persona"\s*:\s*"([^"]*)', content)  # 可能被截断
 
-        bio = bio_match.group(1) if bio_match else (entity_summary[:200] if entity_summary else f"{entity_type}: {entity_name}")
-        persona = persona_match.group(1) if persona_match else (entity_summary or f"{entity_name}是一个{entity_type}。")
+        bio = (
+            bio_match.group(1)
+            if bio_match
+            else (entity_summary[:200] if entity_summary else f"{entity_type}: {entity_name}")
+        )
+        persona = (
+            persona_match.group(1)
+            if persona_match
+            else (entity_summary or f"{entity_name}是一个{entity_type}。")
+        )
 
         # 如果提取到了有意义的内容，标记为已修复
         if bio_match or persona_match:
             logger.info("从损坏的JSON中提取了部分信息")
-            return {
-                "bio": bio,
-                "persona": persona,
-                "_fixed": True
-            }
+            return {"bio": bio, "persona": persona, "_fixed": True}
 
         # 7. 完全失败，返回基础结构
         logger.warning("JSON修复失败，返回基础结构")
         return {
             "bio": entity_summary[:200] if entity_summary else f"{entity_type}: {entity_name}",
-            "persona": entity_summary or f"{entity_name}是一个{entity_type}。"
+            "persona": entity_summary or f"{entity_name}是一个{entity_type}。",
         }
 
     def _get_system_prompt(self, is_individual: bool) -> str:
@@ -676,7 +727,7 @@ class OasisProfileGenerator:
         entity_type: str,
         entity_summary: str,
         entity_attributes: dict[str, Any],
-        context: str
+        context: str,
     ) -> str:
         """构建个人实体的详细人设提示词"""
 
@@ -725,7 +776,7 @@ class OasisProfileGenerator:
         entity_type: str,
         entity_summary: str,
         entity_attributes: dict[str, Any],
-        context: str
+        context: str,
     ) -> str:
         """构建群体/机构实体的详细人设提示词"""
 
@@ -772,7 +823,7 @@ class OasisProfileGenerator:
         entity_name: str,
         entity_type: str,
         entity_summary: str,
-        entity_attributes: dict[str, Any]
+        entity_attributes: dict[str, Any],
     ) -> dict[str, Any]:
         """使用规则生成基础人设"""
 
@@ -831,7 +882,8 @@ class OasisProfileGenerator:
             # 默认人设
             return {
                 "bio": entity_summary[:150] if entity_summary else f"{entity_type}: {entity_name}",
-                "persona": entity_summary or f"{entity_name} is a {entity_type.lower()} participating in social discussions.",
+                "persona": entity_summary
+                or f"{entity_name} is a {entity_type.lower()} participating in social discussions.",
                 "age": random.randint(25, 50),
                 "gender": random.choice(["male", "female"]),
                 "mbti": random.choice(self.MBTI_TYPES),
@@ -852,7 +904,7 @@ class OasisProfileGenerator:
         graph_id: str | None = None,
         parallel_count: int = 5,
         realtime_output_path: str | None = None,
-        output_platform: str = "reddit"
+        output_platform: str = "reddit",
     ) -> list[OasisAgentProfile]:
         """
         批量从实体生成Agent Profile（支持并行生成）
@@ -897,15 +949,16 @@ class OasisProfileGenerator:
                     if output_platform == "reddit":
                         # Reddit JSON 格式
                         profiles_data = [p.to_reddit_format() for p in existing_profiles]
-                        with open(realtime_output_path, 'w', encoding='utf-8') as f:
+                        with open(realtime_output_path, "w", encoding="utf-8") as f:
                             json.dump(profiles_data, f, ensure_ascii=False, indent=2)
                     else:
                         # Twitter CSV 格式
                         import csv
+
                         profiles_data = [p.to_twitter_format() for p in existing_profiles]
                         if profiles_data:
                             fieldnames = list(profiles_data[0].keys())
-                            with open(realtime_output_path, 'w', encoding='utf-8', newline='') as f:
+                            with open(realtime_output_path, "w", encoding="utf-8", newline="") as f:
                                 writer = csv.DictWriter(f, fieldnames=fieldnames)
                                 writer.writeheader()
                                 writer.writerows(profiles_data)
@@ -922,9 +975,7 @@ class OasisProfileGenerator:
 
             try:
                 profile = self.generate_profile_from_entity(
-                    entity=entity,
-                    user_id=idx,
-                    use_llm=use_llm
+                    entity=entity, user_id=idx, use_llm=use_llm
                 )
 
                 # 实时输出生成的人设到控制台和日志
@@ -947,9 +998,9 @@ class OasisProfileGenerator:
                 return idx, fallback_profile, str(e)
 
         logger.info(f"开始并行生成 {total} 个Agent人设（并行数: {parallel_count}）...")
-        print(f"\n{'='*60}")
+        print(f"\n{'=' * 60}")
         print(f"开始生成Agent人设 - 共 {total} 个实体，并行数: {parallel_count}")
-        print(f"{'='*60}\n")
+        print(f"{'=' * 60}\n")
 
         # 使用线程池并行执行
         with concurrent.futures.ThreadPoolExecutor(max_workers=parallel_count) as executor:
@@ -979,13 +1030,15 @@ class OasisProfileGenerator:
                         progress_callback(
                             current,
                             total,
-                            f"已完成 {current}/{total}: {entity.name}（{entity_type}）"
+                            f"已完成 {current}/{total}: {entity.name}（{entity_type}）",
                         )
 
                     if error:
                         logger.warning(f"[{current}/{total}] {entity.name} 使用备用人设: {error}")
                     else:
-                        logger.info(f"[{current}/{total}] 成功生成人设: {entity.name} ({entity_type})")
+                        logger.info(
+                            f"[{current}/{total}] 成功生成人设: {entity.name} ({entity_type})"
+                        )
 
                 except Exception as e:
                     logger.error(f"处理实体 {entity.name} 时发生异常: {str(e)}")
@@ -1003,22 +1056,24 @@ class OasisProfileGenerator:
                     # 实时写入文件（即使是备用人设）
                     save_profiles_realtime()
 
-        print(f"\n{'='*60}")
+        print(f"\n{'=' * 60}")
         print(f"人设生成完成！共生成 {len([p for p in profiles if p])} 个Agent")
-        print(f"{'='*60}\n")
+        print(f"{'=' * 60}\n")
 
         return profiles
 
-    def _print_generated_profile(self, entity_name: str, entity_type: str, profile: OasisAgentProfile):
+    def _print_generated_profile(
+        self, entity_name: str, entity_type: str, profile: OasisAgentProfile
+    ):
         """实时输出生成的人设到控制台（完整内容，不截断）"""
         separator = "-" * 70
 
         # 构建完整输出内容（不截断）
-        topics_str = ', '.join(profile.interested_topics) if profile.interested_topics else '无'
+        topics_str = ", ".join(profile.interested_topics) if profile.interested_topics else "无"
 
         output_lines = [
             f"\n{separator}",
-            t('progress.profileGenerated', name=entity_name, type=entity_type),
+            t("progress.profileGenerated", name=entity_name, type=entity_type),
             f"{separator}",
             f"用户名: {profile.user_name}",
             "",
@@ -1032,7 +1087,7 @@ class OasisProfileGenerator:
             f"年龄: {profile.age} | 性别: {profile.gender} | MBTI: {profile.mbti}",
             f"职业: {profile.profession} | 国家: {profile.country}",
             f"兴趣话题: {topics_str}",
-            separator
+            separator,
         ]
 
         output = "\n".join(output_lines)
@@ -1041,10 +1096,7 @@ class OasisProfileGenerator:
         print(output)
 
     def save_profiles(
-        self,
-        profiles: list[OasisAgentProfile],
-        file_path: str,
-        platform: str = "reddit"
+        self, profiles: list[OasisAgentProfile], file_path: str, platform: str = "reddit"
     ):
         """
         保存Profile到文件（根据平台选择正确格式）
@@ -1081,14 +1133,14 @@ class OasisProfileGenerator:
         import csv
 
         # 确保文件扩展名是.csv
-        if not file_path.endswith('.csv'):
-            file_path = file_path.replace('.json', '.csv')
+        if not file_path.endswith(".csv"):
+            file_path = file_path.replace(".json", ".csv")
 
-        with open(file_path, 'w', newline='', encoding='utf-8') as f:
+        with open(file_path, "w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
 
             # 写入OASIS要求的表头
-            headers = ['user_id', 'name', 'username', 'user_char', 'description']
+            headers = ["user_id", "name", "username", "user_char", "description"]
             writer.writerow(headers)
 
             # 写入数据行
@@ -1098,17 +1150,17 @@ class OasisProfileGenerator:
                 if profile.persona and profile.persona != profile.bio:
                     user_char = f"{profile.bio} {profile.persona}"
                 # 处理换行符（CSV中用空格替代）
-                user_char = user_char.replace('\n', ' ').replace('\r', ' ')
+                user_char = user_char.replace("\n", " ").replace("\r", " ")
 
                 # description: 简短简介，用于外部显示
-                description = profile.bio.replace('\n', ' ').replace('\r', ' ')
+                description = profile.bio.replace("\n", " ").replace("\r", " ")
 
                 row = [
-                    idx,                    # user_id: 从0开始的顺序ID
-                    profile.name,           # name: 真实姓名
-                    profile.user_name,      # username: 用户名
-                    user_char,              # user_char: 完整人设（内部LLM使用）
-                    description             # description: 简短简介（外部显示）
+                    idx,  # user_id: 从0开始的顺序ID
+                    profile.name,  # name: 真实姓名
+                    profile.user_name,  # username: 用户名
+                    user_char,  # user_char: 完整人设（内部LLM使用）
+                    description,  # description: 简短简介（外部显示）
                 ]
                 writer.writerow(row)
 
@@ -1161,11 +1213,14 @@ class OasisProfileGenerator:
         for idx, profile in enumerate(profiles):
             # 使用与 to_reddit_format() 一致的格式
             item = {
-                "user_id": profile.user_id if profile.user_id is not None else idx,  # 关键：必须包含 user_id
+                "user_id": profile.user_id
+                if profile.user_id is not None
+                else idx,  # 关键：必须包含 user_id
                 "username": profile.user_name,
                 "name": profile.name,
                 "bio": profile.bio[:150] if profile.bio else f"{profile.name}",
-                "persona": profile.persona or f"{profile.name} is a participant in social discussions.",
+                "persona": profile.persona
+                or f"{profile.name} is a participant in social discussions.",
                 "karma": profile.karma if profile.karma else 1000,
                 "created_at": profile.created_at,
                 # OASIS必需字段 - 确保都有默认值
@@ -1183,19 +1238,17 @@ class OasisProfileGenerator:
 
             data.append(item)
 
-        with open(file_path, 'w', encoding='utf-8') as f:
+        with open(file_path, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
 
-        logger.info(f"已保存 {len(profiles)} 个Reddit Profile到 {file_path} (JSON格式，包含user_id字段)")
+        logger.info(
+            f"已保存 {len(profiles)} 个Reddit Profile到 {file_path} (JSON格式，包含user_id字段)"
+        )
 
     # 保留旧方法名作为别名，保持向后兼容
     def save_profiles_to_json(
-        self,
-        profiles: list[OasisAgentProfile],
-        file_path: str,
-        platform: str = "reddit"
+        self, profiles: list[OasisAgentProfile], file_path: str, platform: str = "reddit"
     ):
         """[已废弃] 请使用 save_profiles() 方法"""
         logger.warning("save_profiles_to_json已废弃，请使用save_profiles方法")
         self.save_profiles(profiles, file_path, platform)
-

@@ -20,18 +20,20 @@ from typing import Any
 
 from ..utils.logger import get_logger
 
-logger = get_logger('mirofish.simulation_ipc')
+logger = get_logger("mirofish.simulation_ipc")
 
 
 class CommandType(StrEnum):
     """命令类型"""
-    INTERVIEW = "interview"           # 单个Agent采访
+
+    INTERVIEW = "interview"  # 单个Agent采访
     BATCH_INTERVIEW = "batch_interview"  # 批量采访
-    CLOSE_ENV = "close_env"           # 关闭环境
+    CLOSE_ENV = "close_env"  # 关闭环境
 
 
 class CommandStatus(StrEnum):
     """命令状态"""
+
     PENDING = "pending"
     PROCESSING = "processing"
     COMPLETED = "completed"
@@ -41,6 +43,7 @@ class CommandStatus(StrEnum):
 @dataclass
 class IPCCommand:
     """IPC命令"""
+
     command_id: str
     command_type: CommandType
     args: dict[str, Any]
@@ -51,22 +54,23 @@ class IPCCommand:
             "command_id": self.command_id,
             "command_type": self.command_type.value,
             "args": self.args,
-            "timestamp": self.timestamp
+            "timestamp": self.timestamp,
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> 'IPCCommand':
+    def from_dict(cls, data: dict[str, Any]) -> "IPCCommand":
         return cls(
             command_id=data["command_id"],
             command_type=CommandType(data["command_type"]),
             args=data.get("args", {}),
-            timestamp=data.get("timestamp", datetime.now().isoformat())
+            timestamp=data.get("timestamp", datetime.now().isoformat()),
         )
 
 
 @dataclass
 class IPCResponse:
     """IPC响应"""
+
     command_id: str
     status: CommandStatus
     result: dict[str, Any] | None = None
@@ -79,17 +83,17 @@ class IPCResponse:
             "status": self.status.value,
             "result": self.result,
             "error": self.error,
-            "timestamp": self.timestamp
+            "timestamp": self.timestamp,
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> 'IPCResponse':
+    def from_dict(cls, data: dict[str, Any]) -> "IPCResponse":
         return cls(
             command_id=data["command_id"],
             status=CommandStatus(data["status"]),
             result=data.get("result"),
             error=data.get("error"),
-            timestamp=data.get("timestamp", datetime.now().isoformat())
+            timestamp=data.get("timestamp", datetime.now().isoformat()),
         )
 
 
@@ -120,7 +124,7 @@ class SimulationIPCClient:
         command_type: CommandType,
         args: dict[str, Any],
         timeout: float = 60.0,
-        poll_interval: float = 0.5
+        poll_interval: float = 0.5,
     ) -> IPCResponse:
         """
         发送命令并等待响应
@@ -138,15 +142,11 @@ class SimulationIPCClient:
             TimeoutError: 等待响应超时
         """
         command_id = str(uuid.uuid4())
-        command = IPCCommand(
-            command_id=command_id,
-            command_type=command_type,
-            args=args
-        )
+        command = IPCCommand(command_id=command_id, command_type=command_type, args=args)
 
         # 写入命令文件
         command_file = os.path.join(self.commands_dir, f"{command_id}.json")
-        with open(command_file, 'w', encoding='utf-8') as f:
+        with open(command_file, "w", encoding="utf-8") as f:
             json.dump(command.to_dict(), f, ensure_ascii=False, indent=2)
 
         logger.info(f"发送IPC命令: {command_type.value}, command_id={command_id}")
@@ -158,7 +158,7 @@ class SimulationIPCClient:
         while time.time() - start_time < timeout:
             if os.path.exists(response_file):
                 try:
-                    with open(response_file, encoding='utf-8') as f:
+                    with open(response_file, encoding="utf-8") as f:
                         response_data = json.load(f)
                     response = IPCResponse.from_dict(response_data)
 
@@ -169,7 +169,9 @@ class SimulationIPCClient:
                     except OSError:
                         pass
 
-                    logger.info(f"收到IPC响应: command_id={command_id}, status={response.status.value}")
+                    logger.info(
+                        f"收到IPC响应: command_id={command_id}, status={response.status.value}"
+                    )
                     return response
                 except (json.JSONDecodeError, KeyError) as e:
                     logger.warning(f"解析响应失败: {e}")
@@ -186,11 +188,7 @@ class SimulationIPCClient:
         raise TimeoutError(f"等待命令响应超时 ({timeout}秒)")
 
     def send_interview(
-        self,
-        agent_id: int,
-        prompt: str,
-        platform: str = None,
-        timeout: float = 60.0
+        self, agent_id: int, prompt: str, platform: str = None, timeout: float = 60.0
     ) -> IPCResponse:
         """
         发送单个Agent采访命令
@@ -207,24 +205,14 @@ class SimulationIPCClient:
         Returns:
             IPCResponse，result字段包含采访结果
         """
-        args = {
-            "agent_id": agent_id,
-            "prompt": prompt
-        }
+        args = {"agent_id": agent_id, "prompt": prompt}
         if platform:
             args["platform"] = platform
 
-        return self.send_command(
-            command_type=CommandType.INTERVIEW,
-            args=args,
-            timeout=timeout
-        )
+        return self.send_command(command_type=CommandType.INTERVIEW, args=args, timeout=timeout)
 
     def send_batch_interview(
-        self,
-        interviews: list[dict[str, Any]],
-        platform: str = None,
-        timeout: float = 120.0
+        self, interviews: list[dict[str, Any]], platform: str = None, timeout: float = 120.0
     ) -> IPCResponse:
         """
         发送批量采访命令
@@ -245,9 +233,7 @@ class SimulationIPCClient:
             args["platform"] = platform
 
         return self.send_command(
-            command_type=CommandType.BATCH_INTERVIEW,
-            args=args,
-            timeout=timeout
+            command_type=CommandType.BATCH_INTERVIEW, args=args, timeout=timeout
         )
 
     def send_close_env(self, timeout: float = 30.0) -> IPCResponse:
@@ -260,11 +246,7 @@ class SimulationIPCClient:
         Returns:
             IPCResponse
         """
-        return self.send_command(
-            command_type=CommandType.CLOSE_ENV,
-            args={},
-            timeout=timeout
-        )
+        return self.send_command(command_type=CommandType.CLOSE_ENV, args={}, timeout=timeout)
 
     def check_env_alive(self) -> bool:
         """
@@ -277,7 +259,7 @@ class SimulationIPCClient:
             return False
 
         try:
-            with open(status_file, encoding='utf-8') as f:
+            with open(status_file, encoding="utf-8") as f:
                 status = json.load(f)
             return status.get("status") == "alive"
         except (json.JSONDecodeError, OSError):
@@ -322,11 +304,13 @@ class SimulationIPCServer:
     def _update_env_status(self, status: str):
         """更新环境状态文件"""
         status_file = os.path.join(self.simulation_dir, "env_status.json")
-        with open(status_file, 'w', encoding='utf-8') as f:
-            json.dump({
-                "status": status,
-                "timestamp": datetime.now().isoformat()
-            }, f, ensure_ascii=False, indent=2)
+        with open(status_file, "w", encoding="utf-8") as f:
+            json.dump(
+                {"status": status, "timestamp": datetime.now().isoformat()},
+                f,
+                ensure_ascii=False,
+                indent=2,
+            )
 
     def poll_commands(self) -> IPCCommand | None:
         """
@@ -341,7 +325,7 @@ class SimulationIPCServer:
         # 按时间排序获取命令文件
         command_files = []
         for filename in os.listdir(self.commands_dir):
-            if filename.endswith('.json'):
+            if filename.endswith(".json"):
                 filepath = os.path.join(self.commands_dir, filename)
                 command_files.append((filepath, os.path.getmtime(filepath)))
 
@@ -349,7 +333,7 @@ class SimulationIPCServer:
 
         for filepath, _ in command_files:
             try:
-                with open(filepath, encoding='utf-8') as f:
+                with open(filepath, encoding="utf-8") as f:
                     data = json.load(f)
                 return IPCCommand.from_dict(data)
             except (json.JSONDecodeError, KeyError, OSError) as e:
@@ -366,7 +350,7 @@ class SimulationIPCServer:
             response: IPC响应
         """
         response_file = os.path.join(self.responses_dir, f"{response.command_id}.json")
-        with open(response_file, 'w', encoding='utf-8') as f:
+        with open(response_file, "w", encoding="utf-8") as f:
             json.dump(response.to_dict(), f, ensure_ascii=False, indent=2)
 
         # 删除命令文件
@@ -376,16 +360,12 @@ class SimulationIPCServer:
 
     def send_success(self, command_id: str, result: dict[str, Any]):
         """发送成功响应"""
-        self.send_response(IPCResponse(
-            command_id=command_id,
-            status=CommandStatus.COMPLETED,
-            result=result
-        ))
+        self.send_response(
+            IPCResponse(command_id=command_id, status=CommandStatus.COMPLETED, result=result)
+        )
 
     def send_error(self, command_id: str, error: str):
         """发送错误响应"""
-        self.send_response(IPCResponse(
-            command_id=command_id,
-            status=CommandStatus.FAILED,
-            error=error
-        ))
+        self.send_response(
+            IPCResponse(command_id=command_id, status=CommandStatus.FAILED, error=error)
+        )

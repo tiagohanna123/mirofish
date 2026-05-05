@@ -23,17 +23,18 @@ from ..utils.logger import get_logger
 from .simulation_ipc import SimulationIPCClient
 from .zep_graph_memory_updater import ZepGraphMemoryManager
 
-logger = get_logger('mirofish.simulation_runner')
+logger = get_logger("mirofish.simulation_runner")
 
 # 标记是否已注册清理函数
 _cleanup_registered = False
 
 # 平台检测
-IS_WINDOWS = sys.platform == 'win32'
+IS_WINDOWS = sys.platform == "win32"
 
 
 class RunnerStatus(StrEnum):
     """运行器状态"""
+
     IDLE = "idle"
     STARTING = "starting"
     RUNNING = "running"
@@ -47,6 +48,7 @@ class RunnerStatus(StrEnum):
 @dataclass
 class AgentAction:
     """Agent动作记录"""
+
     round_num: int
     timestamp: str
     platform: str  # twitter / reddit
@@ -74,6 +76,7 @@ class AgentAction:
 @dataclass
 class RoundSummary:
     """每轮摘要"""
+
     round_num: int
     start_time: str
     end_time: str | None = None
@@ -100,6 +103,7 @@ class RoundSummary:
 @dataclass
 class SimulationRunState:
     """模拟运行状态（实时）"""
+
     simulation_id: str
     runner_status: RunnerStatus = RunnerStatus.IDLE
 
@@ -147,7 +151,7 @@ class SimulationRunState:
         """添加动作到最近动作列表"""
         self.recent_actions.insert(0, action)
         if len(self.recent_actions) > self.max_recent_actions:
-            self.recent_actions = self.recent_actions[:self.max_recent_actions]
+            self.recent_actions = self.recent_actions[: self.max_recent_actions]
 
         if action.platform == "twitter":
             self.twitter_actions_count += 1
@@ -204,16 +208,10 @@ class SimulationRunner:
     """
 
     # 运行状态存储目录
-    RUN_STATE_DIR = os.path.join(
-        os.path.dirname(__file__),
-        '../../uploads/simulations'
-    )
+    RUN_STATE_DIR = os.path.join(os.path.dirname(__file__), "../../uploads/simulations")
 
     # 脚本目录
-    SCRIPTS_DIR = os.path.join(
-        os.path.dirname(__file__),
-        '../../scripts'
-    )
+    SCRIPTS_DIR = os.path.join(os.path.dirname(__file__), "../../scripts")
 
     # 内存中的运行状态
     _run_states: dict[str, SimulationRunState] = {}
@@ -246,7 +244,7 @@ class SimulationRunner:
             return None
 
         try:
-            with open(state_file, encoding='utf-8') as f:
+            with open(state_file, encoding="utf-8") as f:
                 data = json.load(f)
 
             state = SimulationRunState(
@@ -277,17 +275,19 @@ class SimulationRunner:
             # 加载最近动作
             actions_data = data.get("recent_actions", [])
             for a in actions_data:
-                state.recent_actions.append(AgentAction(
-                    round_num=a.get("round_num", 0),
-                    timestamp=a.get("timestamp", ""),
-                    platform=a.get("platform", ""),
-                    agent_id=a.get("agent_id", 0),
-                    agent_name=a.get("agent_name", ""),
-                    action_type=a.get("action_type", ""),
-                    action_args=a.get("action_args", {}),
-                    result=a.get("result"),
-                    success=a.get("success", True),
-                ))
+                state.recent_actions.append(
+                    AgentAction(
+                        round_num=a.get("round_num", 0),
+                        timestamp=a.get("timestamp", ""),
+                        platform=a.get("platform", ""),
+                        agent_id=a.get("agent_id", 0),
+                        agent_name=a.get("agent_name", ""),
+                        action_type=a.get("action_type", ""),
+                        action_args=a.get("action_args", {}),
+                        result=a.get("result"),
+                        success=a.get("success", True),
+                    )
+                )
 
             return state
         except Exception as e:
@@ -303,7 +303,7 @@ class SimulationRunner:
 
         data = state.to_detail_dict()
 
-        with open(state_file, 'w', encoding='utf-8') as f:
+        with open(state_file, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
 
         cls._run_states[state.simulation_id] = state
@@ -315,7 +315,7 @@ class SimulationRunner:
         platform: str = "parallel",  # twitter / reddit / parallel
         max_rounds: int = None,  # 最大模拟轮数（可选，用于截断过长的模拟）
         enable_graph_memory_update: bool = False,  # 是否将活动更新到Zep图谱
-        graph_id: str = None  # Zep图谱ID（启用图谱更新时必需）
+        graph_id: str = None,  # Zep图谱ID（启用图谱更新时必需）
     ) -> SimulationRunState:
         """
         启动模拟
@@ -342,7 +342,7 @@ class SimulationRunner:
         if not os.path.exists(config_path):
             raise ValueError("模拟配置不存在，请先调用 /prepare 接口")
 
-        with open(config_path, encoding='utf-8') as f:
+        with open(config_path, encoding="utf-8") as f:
             config = json.load(f)
 
         # 初始化运行状态
@@ -356,7 +356,9 @@ class SimulationRunner:
             original_rounds = total_rounds
             total_rounds = min(total_rounds, max_rounds)
             if total_rounds < original_rounds:
-                logger.info(f"轮数已截断: {original_rounds} -> {total_rounds} (max_rounds={max_rounds})")
+                logger.info(
+                    f"轮数已截断: {original_rounds} -> {total_rounds} (max_rounds={max_rounds})"
+                )
 
         state = SimulationRunState(
             simulation_id=simulation_id,
@@ -376,7 +378,9 @@ class SimulationRunner:
             try:
                 ZepGraphMemoryManager.create_updater(simulation_id, graph_id)
                 cls._graph_memory_enabled[simulation_id] = True
-                logger.info(f"已启用图谱记忆更新: simulation_id={simulation_id}, graph_id={graph_id}")
+                logger.info(
+                    f"已启用图谱记忆更新: simulation_id={simulation_id}, graph_id={graph_id}"
+                )
             except Exception as e:
                 logger.error(f"创建图谱记忆更新器失败: {e}")
                 cls._graph_memory_enabled[simulation_id] = False
@@ -415,7 +419,8 @@ class SimulationRunner:
             cmd = [
                 sys.executable,  # Python解释器
                 script_path,
-                "--config", config_path,  # 使用完整配置文件路径
+                "--config",
+                config_path,  # 使用完整配置文件路径
             ]
 
             # 如果指定了最大轮数，添加到命令行参数
@@ -424,13 +429,13 @@ class SimulationRunner:
 
             # 创建主日志文件，避免 stdout/stderr 管道缓冲区满导致进程阻塞
             main_log_path = os.path.join(sim_dir, "simulation.log")
-            main_log_file = open(main_log_path, 'w', encoding='utf-8')
+            main_log_file = open(main_log_path, "w", encoding="utf-8")
 
             # 设置子进程环境变量，确保 Windows 上使用 UTF-8 编码
             # 这可以修复第三方库（如 OASIS）读取文件时未指定编码的问题
             env = os.environ.copy()
-            env['PYTHONUTF8'] = '1'  # Python 3.7+ 支持，让所有 open() 默认使用 UTF-8
-            env['PYTHONIOENCODING'] = 'utf-8'  # 确保 stdout/stderr 使用 UTF-8
+            env["PYTHONUTF8"] = "1"  # Python 3.7+ 支持，让所有 open() 默认使用 UTF-8
+            env["PYTHONIOENCODING"] = "utf-8"  # 确保 stdout/stderr 使用 UTF-8
 
             # 设置工作目录为模拟目录（数据库等文件会生成在此）
             # 使用 start_new_session=True 创建新的进程组，确保可以通过 os.killpg 终止所有子进程
@@ -440,7 +445,7 @@ class SimulationRunner:
                 stdout=main_log_file,
                 stderr=subprocess.STDOUT,  # stderr 也写入同一个文件
                 text=True,
-                encoding='utf-8',  # 显式指定编码
+                encoding="utf-8",  # 显式指定编码
                 bufsize=1,
                 env=env,  # 传递带有 UTF-8 设置的环境变量
                 start_new_session=True,  # 创建新进程组，确保服务器关闭时能终止所有相关进程
@@ -460,9 +465,7 @@ class SimulationRunner:
 
             # 启动监控线程
             monitor_thread = threading.Thread(
-                target=cls._monitor_simulation,
-                args=(simulation_id, current_locale),
-                daemon=True
+                target=cls._monitor_simulation, args=(simulation_id, current_locale), daemon=True
             )
             monitor_thread.start()
             cls._monitor_threads[simulation_id] = monitor_thread
@@ -478,7 +481,7 @@ class SimulationRunner:
         return state
 
     @classmethod
-    def _monitor_simulation(cls, simulation_id: str, locale: str = 'zh'):
+    def _monitor_simulation(cls, simulation_id: str, locale: str = "zh"):
         """监控模拟进程，解析动作日志"""
         set_locale(locale)
         sim_dir = os.path.join(cls.RUN_STATE_DIR, simulation_id)
@@ -534,7 +537,7 @@ class SimulationRunner:
                 error_info = ""
                 try:
                     if os.path.exists(main_log_path):
-                        with open(main_log_path, encoding='utf-8') as f:
+                        with open(main_log_path, encoding="utf-8") as f:
                             error_info = f.read()[-2000:]  # 取最后2000字符
                 except Exception:
                     pass  # noqa: S110
@@ -577,11 +580,7 @@ class SimulationRunner:
 
     @classmethod
     def _read_action_log(
-        cls,
-        log_path: str,
-        position: int,
-        state: SimulationRunState,
-        platform: str
+        cls, log_path: str, position: int, state: SimulationRunState, platform: str
     ) -> int:
         """
         读取动作日志文件
@@ -602,7 +601,7 @@ class SimulationRunner:
             graph_updater = ZepGraphMemoryManager.get_updater(state.simulation_id)
 
         try:
-            with open(log_path, encoding='utf-8') as f:
+            with open(log_path, encoding="utf-8") as f:
                 f.seek(position)
                 for line in f:
                     line = line.strip()
@@ -619,11 +618,15 @@ class SimulationRunner:
                                     if platform == "twitter":
                                         state.twitter_completed = True
                                         state.twitter_running = False
-                                        logger.info(f"Twitter 模拟已完成: {state.simulation_id}, total_rounds={action_data.get('total_rounds')}, total_actions={action_data.get('total_actions')}")
+                                        logger.info(
+                                            f"Twitter 模拟已完成: {state.simulation_id}, total_rounds={action_data.get('total_rounds')}, total_actions={action_data.get('total_actions')}"
+                                        )
                                     elif platform == "reddit":
                                         state.reddit_completed = True
                                         state.reddit_running = False
-                                        logger.info(f"Reddit 模拟已完成: {state.simulation_id}, total_rounds={action_data.get('total_rounds')}, total_actions={action_data.get('total_actions')}")
+                                        logger.info(
+                                            f"Reddit 模拟已完成: {state.simulation_id}, total_rounds={action_data.get('total_rounds')}, total_actions={action_data.get('total_actions')}"
+                                        )
 
                                     # 检查是否所有启用的平台都已完成
                                     # 如果只运行了一个平台，只检查那个平台
@@ -653,7 +656,9 @@ class SimulationRunner:
                                     if round_num > state.current_round:
                                         state.current_round = round_num
                                     # 总体时间取两个平台的最大值
-                                    state.simulated_hours = max(state.twitter_simulated_hours, state.reddit_simulated_hours)
+                                    state.simulated_hours = max(
+                                        state.twitter_simulated_hours, state.reddit_simulated_hours
+                                    )
 
                                 continue
 
@@ -729,9 +734,7 @@ class SimulationRunner:
             try:
                 # 先尝试优雅终止
                 subprocess.run(
-                    ['taskkill', '/PID', str(process.pid), '/T'],
-                    capture_output=True,
-                    timeout=5
+                    ["taskkill", "/PID", str(process.pid), "/T"], capture_output=True, timeout=5
                 )
                 try:
                     process.wait(timeout=timeout)
@@ -739,9 +742,9 @@ class SimulationRunner:
                     # 强制终止
                     logger.warning(f"进程未响应，强制终止: {simulation_id}")
                     subprocess.run(
-                        ['taskkill', '/F', '/PID', str(process.pid), '/T'],
+                        ["taskkill", "/F", "/PID", str(process.pid), "/T"],
                         capture_output=True,
-                        timeout=5
+                        timeout=5,
                     )
                     process.wait(timeout=5)
             except Exception as e:
@@ -823,7 +826,7 @@ class SimulationRunner:
         default_platform: str | None = None,
         platform_filter: str | None = None,
         agent_id: int | None = None,
-        round_num: int | None = None
+        round_num: int | None = None,
     ) -> list[AgentAction]:
         """
         从单个动作文件中读取动作
@@ -840,7 +843,7 @@ class SimulationRunner:
 
         actions = []
 
-        with open(file_path, encoding='utf-8') as f:
+        with open(file_path, encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
                 if not line:
@@ -868,17 +871,19 @@ class SimulationRunner:
                     if round_num is not None and data.get("round") != round_num:
                         continue
 
-                    actions.append(AgentAction(
-                        round_num=data.get("round", 0),
-                        timestamp=data.get("timestamp", ""),
-                        platform=record_platform,
-                        agent_id=data.get("agent_id", 0),
-                        agent_name=data.get("agent_name", ""),
-                        action_type=data.get("action_type", ""),
-                        action_args=data.get("action_args", {}),
-                        result=data.get("result"),
-                        success=data.get("success", True),
-                    ))
+                    actions.append(
+                        AgentAction(
+                            round_num=data.get("round", 0),
+                            timestamp=data.get("timestamp", ""),
+                            platform=record_platform,
+                            agent_id=data.get("agent_id", 0),
+                            agent_name=data.get("agent_name", ""),
+                            action_type=data.get("action_type", ""),
+                            action_args=data.get("action_args", {}),
+                            result=data.get("result"),
+                            success=data.get("success", True),
+                        )
+                    )
 
                 except json.JSONDecodeError:
                     continue
@@ -891,7 +896,7 @@ class SimulationRunner:
         simulation_id: str,
         platform: str | None = None,
         agent_id: int | None = None,
-        round_num: int | None = None
+        round_num: int | None = None,
     ) -> list[AgentAction]:
         """
         获取所有平台的完整动作历史（无分页限制）
@@ -911,24 +916,28 @@ class SimulationRunner:
         # 读取 Twitter 动作文件（根据文件路径自动设置 platform 为 twitter）
         twitter_actions_log = os.path.join(sim_dir, "twitter", "actions.jsonl")
         if not platform or platform == "twitter":
-            actions.extend(cls._read_actions_from_file(
-                twitter_actions_log,
-                default_platform="twitter",  # 自动填充 platform 字段
-                platform_filter=platform,
-                agent_id=agent_id,
-                round_num=round_num
-            ))
+            actions.extend(
+                cls._read_actions_from_file(
+                    twitter_actions_log,
+                    default_platform="twitter",  # 自动填充 platform 字段
+                    platform_filter=platform,
+                    agent_id=agent_id,
+                    round_num=round_num,
+                )
+            )
 
         # 读取 Reddit 动作文件（根据文件路径自动设置 platform 为 reddit）
         reddit_actions_log = os.path.join(sim_dir, "reddit", "actions.jsonl")
         if not platform or platform == "reddit":
-            actions.extend(cls._read_actions_from_file(
-                reddit_actions_log,
-                default_platform="reddit",  # 自动填充 platform 字段
-                platform_filter=platform,
-                agent_id=agent_id,
-                round_num=round_num
-            ))
+            actions.extend(
+                cls._read_actions_from_file(
+                    reddit_actions_log,
+                    default_platform="reddit",  # 自动填充 platform 字段
+                    platform_filter=platform,
+                    agent_id=agent_id,
+                    round_num=round_num,
+                )
+            )
 
         # 如果分平台文件不存在，尝试读取旧的单一文件格式
         if not actions:
@@ -938,7 +947,7 @@ class SimulationRunner:
                 default_platform=None,  # 旧格式文件中应该有 platform 字段
                 platform_filter=platform,
                 agent_id=agent_id,
-                round_num=round_num
+                round_num=round_num,
             )
 
         # 按时间戳排序（新的在前）
@@ -954,7 +963,7 @@ class SimulationRunner:
         offset: int = 0,
         platform: str | None = None,
         agent_id: int | None = None,
-        round_num: int | None = None
+        round_num: int | None = None,
     ) -> list[AgentAction]:
         """
         获取动作历史（带分页）
@@ -971,21 +980,15 @@ class SimulationRunner:
             动作列表
         """
         actions = cls.get_all_actions(
-            simulation_id=simulation_id,
-            platform=platform,
-            agent_id=agent_id,
-            round_num=round_num
+            simulation_id=simulation_id, platform=platform, agent_id=agent_id, round_num=round_num
         )
 
         # 分页
-        return actions[offset:offset + limit]
+        return actions[offset : offset + limit]
 
     @classmethod
     def get_timeline(
-        cls,
-        simulation_id: str,
-        start_round: int = 0,
-        end_round: int | None = None
+        cls, simulation_id: str, start_round: int = 0, end_round: int | None = None
     ) -> list[dict[str, Any]]:
         """
         获取模拟时间线（按轮次汇总）
@@ -1037,17 +1040,19 @@ class SimulationRunner:
         result = []
         for round_num in sorted(rounds.keys()):
             r = rounds[round_num]
-            result.append({
-                "round_num": round_num,
-                "twitter_actions": r["twitter_actions"],
-                "reddit_actions": r["reddit_actions"],
-                "total_actions": r["twitter_actions"] + r["reddit_actions"],
-                "active_agents_count": len(r["active_agents"]),
-                "active_agents": list(r["active_agents"]),
-                "action_types": r["action_types"],
-                "first_action_time": r["first_action_time"],
-                "last_action_time": r["last_action_time"],
-            })
+            result.append(
+                {
+                    "round_num": round_num,
+                    "twitter_actions": r["twitter_actions"],
+                    "reddit_actions": r["reddit_actions"],
+                    "total_actions": r["twitter_actions"] + r["reddit_actions"],
+                    "active_agents_count": len(r["active_agents"]),
+                    "active_agents": list(r["active_agents"]),
+                    "action_types": r["action_types"],
+                    "first_action_time": r["first_action_time"],
+                    "last_action_time": r["last_action_time"],
+                }
+            )
 
         return result
 
@@ -1086,7 +1091,9 @@ class SimulationRunner:
             else:
                 stats["reddit_actions"] += 1
 
-            stats["action_types"][action.action_type] = stats["action_types"].get(action.action_type, 0) + 1
+            stats["action_types"][action.action_type] = (
+                stats["action_types"].get(action.action_type, 0) + 1
+            )
             stats["last_action_time"] = action.timestamp
 
         # 按总动作数排序
@@ -1133,8 +1140,8 @@ class SimulationRunner:
             "stdout.log",
             "stderr.log",
             "twitter_simulation.db",  # Twitter 平台数据库
-            "reddit_simulation.db",   # Reddit 平台数据库
-            "env_status.json",        # 环境状态文件
+            "reddit_simulation.db",  # Reddit 平台数据库
+            "env_status.json",  # 环境状态文件
         ]
 
         # 要删除的目录列表（包含动作日志）
@@ -1171,7 +1178,7 @@ class SimulationRunner:
         return {
             "success": len(errors) == 0,
             "cleaned_files": cleaned_files,
-            "errors": errors if errors else None
+            "errors": errors if errors else None,
         }
 
     # 防止重复清理的标志
@@ -1240,11 +1247,11 @@ class SimulationRunner:
                         state_file = os.path.join(sim_dir, "state.json")
                         logger.info(f"尝试更新 state.json: {state_file}")
                         if os.path.exists(state_file):
-                            with open(state_file, encoding='utf-8') as f:
+                            with open(state_file, encoding="utf-8") as f:
                                 state_data = json.load(f)
-                            state_data['status'] = 'stopped'
-                            state_data['updated_at'] = datetime.now().isoformat()
-                            with open(state_file, 'w', encoding='utf-8') as f:
+                            state_data["status"] = "stopped"
+                            state_data["updated_at"] = datetime.now().isoformat()
+                            with open(state_file, "w", encoding="utf-8") as f:
                                 json.dump(state_data, f, indent=2, ensure_ascii=False)
                             logger.info(f"已更新 state.json 状态为 stopped: {simulation_id}")
                         else:
@@ -1293,8 +1300,10 @@ class SimulationRunner:
         # Flask debug 模式下，只在 reloader 子进程中注册清理（实际运行应用的进程）
         # WERKZEUG_RUN_MAIN=true 表示是 reloader 子进程
         # 如果不是 debug 模式，则没有这个环境变量，也需要注册
-        is_reloader_process = os.environ.get('WERKZEUG_RUN_MAIN') == 'true'
-        is_debug_mode = os.environ.get('FLASK_DEBUG') == '1' or os.environ.get('WERKZEUG_RUN_MAIN') is not None
+        is_reloader_process = os.environ.get("WERKZEUG_RUN_MAIN") == "true"
+        is_debug_mode = (
+            os.environ.get("FLASK_DEBUG") == "1" or os.environ.get("WERKZEUG_RUN_MAIN") is not None
+        )
 
         # 在 debug 模式下，只在 reloader 子进程中注册；非 debug 模式下始终注册
         if is_debug_mode and not is_reloader_process:
@@ -1306,7 +1315,7 @@ class SimulationRunner:
         original_sigterm = signal.getsignal(signal.SIGTERM)
         # SIGHUP 只在 Unix 系统存在（macOS/Linux），Windows 没有
         original_sighup = None
-        has_sighup = hasattr(signal, 'SIGHUP')
+        has_sighup = hasattr(signal, "SIGHUP")
         if has_sighup:
             original_sighup = signal.getsignal(signal.SIGHUP)
 
@@ -1400,20 +1409,20 @@ class SimulationRunner:
             "status": "stopped",
             "twitter_available": False,
             "reddit_available": False,
-            "timestamp": None
+            "timestamp": None,
         }
 
         if not os.path.exists(status_file):
             return default_status
 
         try:
-            with open(status_file, encoding='utf-8') as f:
+            with open(status_file, encoding="utf-8") as f:
                 status = json.load(f)
             return {
                 "status": status.get("status", "stopped"),
                 "twitter_available": status.get("twitter_available", False),
                 "reddit_available": status.get("reddit_available", False),
-                "timestamp": status.get("timestamp")
+                "timestamp": status.get("timestamp"),
             }
         except (json.JSONDecodeError, OSError):
             return default_status
@@ -1425,7 +1434,7 @@ class SimulationRunner:
         agent_id: int,
         prompt: str,
         platform: str = None,
-        timeout: float = 60.0
+        timeout: float = 60.0,
     ) -> dict[str, Any]:
         """
         采访单个Agent
@@ -1456,13 +1465,12 @@ class SimulationRunner:
         if not ipc_client.check_env_alive():
             raise ValueError(f"模拟环境未运行或已关闭，无法执行Interview: {simulation_id}")
 
-        logger.info(f"发送Interview命令: simulation_id={simulation_id}, agent_id={agent_id}, platform={platform}")
+        logger.info(
+            f"发送Interview命令: simulation_id={simulation_id}, agent_id={agent_id}, platform={platform}"
+        )
 
         response = ipc_client.send_interview(
-            agent_id=agent_id,
-            prompt=prompt,
-            platform=platform,
-            timeout=timeout
+            agent_id=agent_id, prompt=prompt, platform=platform, timeout=timeout
         )
 
         if response.status.value == "completed":
@@ -1471,7 +1479,7 @@ class SimulationRunner:
                 "agent_id": agent_id,
                 "prompt": prompt,
                 "result": response.result,
-                "timestamp": response.timestamp
+                "timestamp": response.timestamp,
             }
         else:
             return {
@@ -1479,7 +1487,7 @@ class SimulationRunner:
                 "agent_id": agent_id,
                 "prompt": prompt,
                 "error": response.error,
-                "timestamp": response.timestamp
+                "timestamp": response.timestamp,
             }
 
     @classmethod
@@ -1488,7 +1496,7 @@ class SimulationRunner:
         simulation_id: str,
         interviews: list[dict[str, Any]],
         platform: str = None,
-        timeout: float = 120.0
+        timeout: float = 120.0,
     ) -> dict[str, Any]:
         """
         批量采访多个Agent
@@ -1518,12 +1526,12 @@ class SimulationRunner:
         if not ipc_client.check_env_alive():
             raise ValueError(f"模拟环境未运行或已关闭，无法执行Interview: {simulation_id}")
 
-        logger.info(f"发送批量Interview命令: simulation_id={simulation_id}, count={len(interviews)}, platform={platform}")
+        logger.info(
+            f"发送批量Interview命令: simulation_id={simulation_id}, count={len(interviews)}, platform={platform}"
+        )
 
         response = ipc_client.send_batch_interview(
-            interviews=interviews,
-            platform=platform,
-            timeout=timeout
+            interviews=interviews, platform=platform, timeout=timeout
         )
 
         if response.status.value == "completed":
@@ -1531,23 +1539,19 @@ class SimulationRunner:
                 "success": True,
                 "interviews_count": len(interviews),
                 "result": response.result,
-                "timestamp": response.timestamp
+                "timestamp": response.timestamp,
             }
         else:
             return {
                 "success": False,
                 "interviews_count": len(interviews),
                 "error": response.error,
-                "timestamp": response.timestamp
+                "timestamp": response.timestamp,
             }
 
     @classmethod
     def interview_all_agents(
-        cls,
-        simulation_id: str,
-        prompt: str,
-        platform: str = None,
-        timeout: float = 180.0
+        cls, simulation_id: str, prompt: str, platform: str = None, timeout: float = 180.0
     ) -> dict[str, Any]:
         """
         采访所有Agent（全局采访）
@@ -1575,7 +1579,7 @@ class SimulationRunner:
         if not os.path.exists(config_path):
             raise ValueError(f"模拟配置不存在: {simulation_id}")
 
-        with open(config_path, encoding='utf-8') as f:
+        with open(config_path, encoding="utf-8") as f:
             config = json.load(f)
 
         agent_configs = config.get("agent_configs", [])
@@ -1587,26 +1591,18 @@ class SimulationRunner:
         for agent_config in agent_configs:
             agent_id = agent_config.get("agent_id")
             if agent_id is not None:
-                interviews.append({
-                    "agent_id": agent_id,
-                    "prompt": prompt
-                })
+                interviews.append({"agent_id": agent_id, "prompt": prompt})
 
-        logger.info(f"发送全局Interview命令: simulation_id={simulation_id}, agent_count={len(interviews)}, platform={platform}")
+        logger.info(
+            f"发送全局Interview命令: simulation_id={simulation_id}, agent_count={len(interviews)}, platform={platform}"
+        )
 
         return cls.interview_agents_batch(
-            simulation_id=simulation_id,
-            interviews=interviews,
-            platform=platform,
-            timeout=timeout
+            simulation_id=simulation_id, interviews=interviews, platform=platform, timeout=timeout
         )
 
     @classmethod
-    def close_simulation_env(
-        cls,
-        simulation_id: str,
-        timeout: float = 30.0
-    ) -> dict[str, Any]:
+    def close_simulation_env(cls, simulation_id: str, timeout: float = 30.0) -> dict[str, Any]:
         """
         关闭模拟环境（而不是停止模拟进程）
 
@@ -1626,10 +1622,7 @@ class SimulationRunner:
         ipc_client = SimulationIPCClient(sim_dir)
 
         if not ipc_client.check_env_alive():
-            return {
-                "success": True,
-                "message": "环境已经关闭"
-            }
+            return {"success": True, "message": "环境已经关闭"}
 
         logger.info(f"发送关闭环境命令: simulation_id={simulation_id}")
 
@@ -1640,22 +1633,18 @@ class SimulationRunner:
                 "success": response.status.value == "completed",
                 "message": "环境关闭命令已发送",
                 "result": response.result,
-                "timestamp": response.timestamp
+                "timestamp": response.timestamp,
             }
         except TimeoutError:
             # 超时可能是因为环境正在关闭
             return {
                 "success": True,
-                "message": "环境关闭命令已发送（等待响应超时，环境可能正在关闭）"
+                "message": "环境关闭命令已发送（等待响应超时，环境可能正在关闭）",
             }
 
     @classmethod
     def _get_interview_history_from_db(
-        cls,
-        db_path: str,
-        platform_name: str,
-        agent_id: int | None = None,
-        limit: int = 100
+        cls, db_path: str, platform_name: str, agent_id: int | None = None, limit: int = 100
     ) -> list[dict[str, Any]]:
         """从单个数据库获取Interview历史"""
         import sqlite3
@@ -1670,21 +1659,27 @@ class SimulationRunner:
             cursor = conn.cursor()
 
             if agent_id is not None:
-                cursor.execute("""
+                cursor.execute(
+                    """
                     SELECT user_id, info, created_at
                     FROM trace
                     WHERE action = 'interview' AND user_id = ?
                     ORDER BY created_at DESC
                     LIMIT ?
-                """, (agent_id, limit))
+                """,
+                    (agent_id, limit),
+                )
             else:
-                cursor.execute("""
+                cursor.execute(
+                    """
                     SELECT user_id, info, created_at
                     FROM trace
                     WHERE action = 'interview'
                     ORDER BY created_at DESC
                     LIMIT ?
-                """, (limit,))
+                """,
+                    (limit,),
+                )
 
             for user_id, info_json, created_at in cursor.fetchall():
                 try:
@@ -1692,13 +1687,15 @@ class SimulationRunner:
                 except json.JSONDecodeError:
                     info = {"raw": info_json}
 
-                results.append({
-                    "agent_id": user_id,
-                    "response": info.get("response", info),
-                    "prompt": info.get("prompt", ""),
-                    "timestamp": created_at,
-                    "platform": platform_name
-                })
+                results.append(
+                    {
+                        "agent_id": user_id,
+                        "response": info.get("response", info),
+                        "prompt": info.get("prompt", ""),
+                        "timestamp": created_at,
+                        "platform": platform_name,
+                    }
+                )
 
             conn.close()
 
@@ -1709,11 +1706,7 @@ class SimulationRunner:
 
     @classmethod
     def get_interview_history(
-        cls,
-        simulation_id: str,
-        platform: str = None,
-        agent_id: int | None = None,
-        limit: int = 100
+        cls, simulation_id: str, platform: str = None, agent_id: int | None = None, limit: int = 100
     ) -> list[dict[str, Any]]:
         """
         获取Interview历史记录（从数据库读取）
@@ -1744,10 +1737,7 @@ class SimulationRunner:
         for p in platforms:
             db_path = os.path.join(sim_dir, f"{p}_simulation.db")
             platform_results = cls._get_interview_history_from_db(
-                db_path=db_path,
-                platform_name=p,
-                agent_id=agent_id,
-                limit=limit
+                db_path=db_path, platform_name=p, agent_id=agent_id, limit=limit
             )
             results.extend(platform_results)
 
@@ -1759,4 +1749,3 @@ class SimulationRunner:
             results = results[:limit]
 
         return results
-

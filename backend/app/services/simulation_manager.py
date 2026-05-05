@@ -18,23 +18,25 @@ from .oasis_profile_generator import OasisProfileGenerator
 from .simulation_config_generator import SimulationConfigGenerator
 from .zep_entity_reader import ZepEntityReader
 
-logger = get_logger('mirofish.simulation')
+logger = get_logger("mirofish.simulation")
 
 
 class SimulationStatus(StrEnum):
     """模拟状态"""
+
     CREATED = "created"
     PREPARING = "preparing"
     READY = "ready"
     RUNNING = "running"
     PAUSED = "paused"
-    STOPPED = "stopped"      # 模拟被手动停止
+    STOPPED = "stopped"  # 模拟被手动停止
     COMPLETED = "completed"  # 模拟自然完成
     FAILED = "failed"
 
 
 class PlatformType(StrEnum):
     """平台类型"""
+
     TWITTER = "twitter"
     REDDIT = "reddit"
 
@@ -42,6 +44,7 @@ class PlatformType(StrEnum):
 @dataclass
 class SimulationState:
     """模拟状态"""
+
     simulation_id: str
     project_id: str
     graph_id: str
@@ -123,10 +126,7 @@ class SimulationManager:
     """
 
     # 模拟数据存储目录
-    SIMULATION_DATA_DIR = os.path.join(
-        os.path.dirname(__file__),
-        '../../uploads/simulations'
-    )
+    SIMULATION_DATA_DIR = os.path.join(os.path.dirname(__file__), "../../uploads/simulations")
 
     def __init__(self):
         # 确保目录存在
@@ -148,7 +148,7 @@ class SimulationManager:
 
         state.updated_at = datetime.now().isoformat()
 
-        with open(state_file, 'w', encoding='utf-8') as f:
+        with open(state_file, "w", encoding="utf-8") as f:
             json.dump(state.to_dict(), f, ensure_ascii=False, indent=2)
 
         self._simulations[state.simulation_id] = state
@@ -164,7 +164,7 @@ class SimulationManager:
         if not os.path.exists(state_file):
             return None
 
-        with open(state_file, encoding='utf-8') as f:
+        with open(state_file, encoding="utf-8") as f:
             data = json.load(f)
 
         state = SimulationState(
@@ -210,6 +210,7 @@ class SimulationManager:
             SimulationState
         """
         import uuid
+
         simulation_id = f"sim_{uuid.uuid4().hex[:12]}"
 
         state = SimulationState(
@@ -234,7 +235,7 @@ class SimulationManager:
         defined_entity_types: list[str] | None = None,
         use_llm_for_profiles: bool = True,
         progress_callback: Callable | None = None,
-        parallel_profile_count: int = 3
+        parallel_profile_count: int = 3,
     ) -> SimulationState:
         """
         准备模拟环境（全程自动化）
@@ -270,17 +271,17 @@ class SimulationManager:
 
             # ========== 阶段1: 读取并过滤实体 ==========
             if progress_callback:
-                progress_callback("reading", 0, t('progress.connectingZepGraph'))
+                progress_callback("reading", 0, t("progress.connectingZepGraph"))
 
             reader = ZepEntityReader()
 
             if progress_callback:
-                progress_callback("reading", 30, t('progress.readingNodeData'))
+                progress_callback("reading", 30, t("progress.readingNodeData"))
 
             filtered = reader.filter_defined_entities(
                 graph_id=state.graph_id,
                 defined_entity_types=defined_entity_types,
-                enrich_with_edges=True
+                enrich_with_edges=True,
             )
 
             state.entities_count = filtered.filtered_count
@@ -288,10 +289,11 @@ class SimulationManager:
 
             if progress_callback:
                 progress_callback(
-                    "reading", 100,
-                    t('progress.readingComplete', count=filtered.filtered_count),
+                    "reading",
+                    100,
+                    t("progress.readingComplete", count=filtered.filtered_count),
                     current=filtered.filtered_count,
-                    total=filtered.filtered_count
+                    total=filtered.filtered_count,
                 )
 
             if filtered.filtered_count == 0:
@@ -305,10 +307,11 @@ class SimulationManager:
 
             if progress_callback:
                 progress_callback(
-                    "generating_profiles", 0,
-                    t('progress.startGenerating'),
+                    "generating_profiles",
+                    0,
+                    t("progress.startGenerating"),
                     current=0,
-                    total=total_entities
+                    total=total_entities,
                 )
 
             # 传入graph_id以启用Zep检索功能，获取更丰富的上下文
@@ -322,7 +325,7 @@ class SimulationManager:
                         msg,
                         current=current,
                         total=total,
-                        item_name=msg
+                        item_name=msg,
                     )
 
             # 设置实时保存的文件路径（优先使用 Reddit JSON 格式）
@@ -342,7 +345,7 @@ class SimulationManager:
                 graph_id=state.graph_id,  # 传入graph_id用于Zep检索
                 parallel_count=parallel_profile_count,  # 并行生成数量
                 realtime_output_path=realtime_output_path,  # 实时保存路径
-                output_platform=realtime_platform  # 输出格式
+                output_platform=realtime_platform,  # 输出格式
             )
 
             state.profiles_count = len(profiles)
@@ -351,17 +354,18 @@ class SimulationManager:
             # Reddit 已经在生成过程中实时保存了，这里再保存一次确保完整性
             if progress_callback:
                 progress_callback(
-                    "generating_profiles", 95,
-                    t('progress.savingProfiles'),
+                    "generating_profiles",
+                    95,
+                    t("progress.savingProfiles"),
                     current=total_entities,
-                    total=total_entities
+                    total=total_entities,
                 )
 
             if state.enable_reddit:
                 generator.save_profiles(
                     profiles=profiles,
                     file_path=os.path.join(sim_dir, "reddit_profiles.json"),
-                    platform="reddit"
+                    platform="reddit",
                 )
 
             if state.enable_twitter:
@@ -369,34 +373,29 @@ class SimulationManager:
                 generator.save_profiles(
                     profiles=profiles,
                     file_path=os.path.join(sim_dir, "twitter_profiles.csv"),
-                    platform="twitter"
+                    platform="twitter",
                 )
 
             if progress_callback:
                 progress_callback(
-                    "generating_profiles", 100,
-                    t('progress.profilesComplete', count=len(profiles)),
+                    "generating_profiles",
+                    100,
+                    t("progress.profilesComplete", count=len(profiles)),
                     current=len(profiles),
-                    total=len(profiles)
+                    total=len(profiles),
                 )
 
             # ========== 阶段3: LLM智能生成模拟配置 ==========
             if progress_callback:
                 progress_callback(
-                    "generating_config", 0,
-                    t('progress.analyzingRequirements'),
-                    current=0,
-                    total=3
+                    "generating_config", 0, t("progress.analyzingRequirements"), current=0, total=3
                 )
 
             config_generator = SimulationConfigGenerator()
 
             if progress_callback:
                 progress_callback(
-                    "generating_config", 30,
-                    t('progress.callingLLMConfig'),
-                    current=1,
-                    total=3
+                    "generating_config", 30, t("progress.callingLLMConfig"), current=1, total=3
                 )
 
             sim_params = config_generator.generate_config(
@@ -407,20 +406,17 @@ class SimulationManager:
                 document_text=document_text,
                 entities=filtered.entities,
                 enable_twitter=state.enable_twitter,
-                enable_reddit=state.enable_reddit
+                enable_reddit=state.enable_reddit,
             )
 
             if progress_callback:
                 progress_callback(
-                    "generating_config", 70,
-                    t('progress.savingConfigFiles'),
-                    current=2,
-                    total=3
+                    "generating_config", 70, t("progress.savingConfigFiles"), current=2, total=3
                 )
 
             # 保存配置文件
             config_path = os.path.join(sim_dir, "simulation_config.json")
-            with open(config_path, 'w', encoding='utf-8') as f:
+            with open(config_path, "w", encoding="utf-8") as f:
                 f.write(sim_params.to_json())
 
             state.config_generated = True
@@ -428,10 +424,7 @@ class SimulationManager:
 
             if progress_callback:
                 progress_callback(
-                    "generating_config", 100,
-                    t('progress.configComplete'),
-                    current=3,
-                    total=3
+                    "generating_config", 100, t("progress.configComplete"), current=3, total=3
                 )
 
             # 注意：运行脚本保留在 backend/scripts/ 目录，不再复制到模拟目录
@@ -441,14 +434,17 @@ class SimulationManager:
             state.status = SimulationStatus.READY
             self._save_simulation_state(state)
 
-            logger.info(f"模拟准备完成: {simulation_id}, "
-                       f"entities={state.entities_count}, profiles={state.profiles_count}")
+            logger.info(
+                f"模拟准备完成: {simulation_id}, "
+                f"entities={state.entities_count}, profiles={state.profiles_count}"
+            )
 
             return state
 
         except Exception as e:
             logger.error(f"模拟准备失败: {simulation_id}, error={str(e)}")
             import traceback
+
             logger.error(traceback.format_exc())
             state.status = SimulationStatus.FAILED
             state.error = str(e)
@@ -467,7 +463,7 @@ class SimulationManager:
             for sim_id in os.listdir(self.SIMULATION_DATA_DIR):
                 # 跳过隐藏文件（如 .DS_Store）和非目录文件
                 sim_path = os.path.join(self.SIMULATION_DATA_DIR, sim_id)
-                if sim_id.startswith('.') or not os.path.isdir(sim_path):
+                if sim_id.startswith(".") or not os.path.isdir(sim_path):
                     continue
 
                 state = self._load_simulation_state(sim_id)
@@ -488,7 +484,7 @@ class SimulationManager:
         if not os.path.exists(profile_path):
             return []
 
-        with open(profile_path, encoding='utf-8') as f:
+        with open(profile_path, encoding="utf-8") as f:
             return json.load(f)
 
     def get_simulation_config(self, simulation_id: str) -> dict[str, Any] | None:
@@ -499,14 +495,14 @@ class SimulationManager:
         if not os.path.exists(config_path):
             return None
 
-        with open(config_path, encoding='utf-8') as f:
+        with open(config_path, encoding="utf-8") as f:
             return json.load(f)
 
     def get_run_instructions(self, simulation_id: str) -> dict[str, str]:
         """获取运行说明"""
         sim_dir = self._get_simulation_dir(simulation_id)
         config_path = os.path.join(sim_dir, "simulation_config.json")
-        scripts_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../scripts'))
+        scripts_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../scripts"))
 
         return {
             "simulation_dir": sim_dir,
@@ -523,5 +519,5 @@ class SimulationManager:
                 f"   - 单独运行Twitter: python {scripts_dir}/run_twitter_simulation.py --config {config_path}\n"
                 f"   - 单独运行Reddit: python {scripts_dir}/run_reddit_simulation.py --config {config_path}\n"
                 f"   - 并行运行双平台: python {scripts_dir}/run_parallel_simulation.py --config {config_path}"
-            )
+            ),
         }

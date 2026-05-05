@@ -15,19 +15,19 @@ def _ensure_utf8_stdout():
     确保 stdout/stderr 使用 UTF-8 编码
     解决 Windows 控制台中文乱码问题
     """
-    if sys.platform == 'win32':
+    if sys.platform == "win32":
         # Windows 下重新配置标准输出为 UTF-8
-        if hasattr(sys.stdout, 'reconfigure'):
-            sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-        if hasattr(sys.stderr, 'reconfigure'):
-            sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        if hasattr(sys.stderr, "reconfigure"):
+            sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 
 # 日志目录
-LOG_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'logs')
+LOG_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "logs")
 
 
-def setup_logger(name: str = 'mirofish', level: int = logging.DEBUG) -> logging.Logger:
+def setup_logger(name: str = "mirofish", level: int = logging.DEBUG) -> logging.Logger:
     """
     设置日志器
 
@@ -54,22 +54,21 @@ def setup_logger(name: str = 'mirofish', level: int = logging.DEBUG) -> logging.
 
     # 日志格式
     detailed_formatter = logging.Formatter(
-        '[%(asctime)s] %(levelname)s [%(name)s.%(funcName)s:%(lineno)d] %(message)s',
-        datefmt='%Y-%m-%d %H:%M:%S'
+        "[%(asctime)s] %(levelname)s [%(name)s.%(funcName)s:%(lineno)d] %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
     )
 
     simple_formatter = logging.Formatter(
-        '[%(asctime)s] %(levelname)s: %(message)s',
-        datefmt='%H:%M:%S'
+        "[%(asctime)s] %(levelname)s: %(message)s", datefmt="%H:%M:%S"
     )
 
     # 1. 文件处理器 - 详细日志（按日期命名，带轮转）
-    log_filename = datetime.now().strftime('%Y-%m-%d') + '.log'
+    log_filename = datetime.now().strftime("%Y-%m-%d") + ".log"
     file_handler = RotatingFileHandler(
         os.path.join(LOG_DIR, log_filename),
         maxBytes=10 * 1024 * 1024,  # 10MB
         backupCount=5,
-        encoding='utf-8'
+        encoding="utf-8",
     )
     file_handler.setLevel(logging.DEBUG)
     file_handler.setFormatter(detailed_formatter)
@@ -88,7 +87,7 @@ def setup_logger(name: str = 'mirofish', level: int = logging.DEBUG) -> logging.
     return logger
 
 
-def get_logger(name: str = 'mirofish') -> logging.Logger:
+def get_logger(name: str = "mirofish") -> logging.Logger:
     """
     获取日志器（如果不存在则创建）
 
@@ -112,15 +111,18 @@ logger = setup_logger()
 def debug(msg, *args, **kwargs):
     logger.debug(msg, *args, **kwargs)
 
+
 def info(msg, *args, **kwargs):
     logger.info(msg, *args, **kwargs)
+
 
 def warning(msg, *args, **kwargs):
     logger.warning(msg, *args, **kwargs)
 
+
 def error(msg, *args, **kwargs):
     logger.error(msg, *args, **kwargs)
 
+
 def critical(msg, *args, **kwargs):
     logger.critical(msg, *args, **kwargs)
-

@@ -2,16 +2,28 @@
 Mock local do Zep Cloud para MiroFish
 Armazena grafos em JSON local, imita a API do zep_cloud.client.Zep
 """
+
 import json
 import os
 import uuid
 from datetime import datetime
 
-DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'zep_mock_data')
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "zep_mock_data")
 os.makedirs(DATA_DIR, exist_ok=True)
 
+
 class EntityNode:
-    def __init__(self, uuid="", name="", entity_type="Person", summary="", properties=None, created_at="", labels=None, attributes=None):
+    def __init__(
+        self,
+        uuid="",
+        name="",
+        entity_type="Person",
+        summary="",
+        properties=None,
+        created_at="",
+        labels=None,
+        attributes=None,
+    ):
         self.uuid = uuid
         self.uuid_ = uuid
         self.name = name
@@ -23,10 +35,25 @@ class EntityNode:
         self.attributes = attributes or {}
 
     def to_dict(self):
-        return {"uuid": self.uuid, "name": self.name, "entity_type": self.entity_type, "summary": self.summary}
+        return {
+            "uuid": self.uuid,
+            "name": self.name,
+            "entity_type": self.entity_type,
+            "summary": self.summary,
+        }
+
 
 class EntityEdge:
-    def __init__(self, uuid="", source_node_uuid="", target_node_uuid="", edge_type="RELATED_TO", properties=None, name="", fact=""):
+    def __init__(
+        self,
+        uuid="",
+        source_node_uuid="",
+        target_node_uuid="",
+        edge_type="RELATED_TO",
+        properties=None,
+        name="",
+        fact="",
+    ):
         self.uuid = uuid
         self.uuid_ = uuid
         self.source_node_uuid = source_node_uuid
@@ -37,10 +64,12 @@ class EntityEdge:
         self.fact = fact
         self.attributes = properties or {}
 
+
 class EntityEdgeSourceTarget:
     def __init__(self, source="", target=""):
         self.source = source
         self.target = target
+
 
 class EpisodeData:
     def __init__(self, uuid="", content="", data="", type="text"):
@@ -52,6 +81,7 @@ class EpisodeData:
 
     def to_dict(self):
         return {"uuid": self.uuid, "processed": self.processed}
+
 
 class GraphNodeOps:
     def __init__(self, graph_ref=None):
@@ -72,18 +102,22 @@ class GraphNodeOps:
         if uuid_cursor:
             try:
                 idx = next(i for i, n in enumerate(nodes_data) if n.get("uuid") == uuid_cursor)
-                nodes_data = nodes_data[idx+1:]
+                nodes_data = nodes_data[idx + 1 :]
             except StopIteration:
                 return []
         batch = nodes_data[:limit]
-        return [EntityNode(
-            uuid=n.get("uuid", ""),
-            name=n.get("name", ""),
-            entity_type=n.get("entity_type", "Person"),
-            summary=n.get("summary", ""),
-            labels=n.get("labels", [n.get("entity_type", "Person")]),
-            attributes={"full_name": n.get("name", ""), "specialty": n.get("entity_type", "")}
-        ) for n in batch]
+        return [
+            EntityNode(
+                uuid=n.get("uuid", ""),
+                name=n.get("name", ""),
+                entity_type=n.get("entity_type", "Person"),
+                summary=n.get("summary", ""),
+                labels=n.get("labels", [n.get("entity_type", "Person")]),
+                attributes={"full_name": n.get("name", ""), "specialty": n.get("entity_type", "")},
+            )
+            for n in batch
+        ]
+
 
 class GraphEpisodeOps:
     @staticmethod
@@ -91,6 +125,7 @@ class GraphEpisodeOps:
         ed = EpisodeData(uuid=uuid_, content="processed")
         ed.processed = True
         return ed
+
 
 class GraphEdgeOps:
     def __init__(self, graph_ref=None):
@@ -105,7 +140,7 @@ class GraphEdgeOps:
         if uuid_cursor:
             try:
                 idx = next(i for i, e in enumerate(edges_data) if e.get("uuid") == uuid_cursor)
-                edges_data = edges_data[idx+1:]
+                edges_data = edges_data[idx + 1 :]
             except StopIteration:
                 return []
         batch = edges_data[:limit]
@@ -115,11 +150,12 @@ class GraphEdgeOps:
                 uuid=e.get("uuid", ""),
                 source_node_uuid=e.get("source_node_uuid", ""),
                 target_node_uuid=e.get("target_node_uuid", ""),
-                edge_type=e.get("edge_type", "RELATED_TO")
+                edge_type=e.get("edge_type", "RELATED_TO"),
             )
             edge.uuid_ = edge.uuid
             result.append(edge)
         return result
+
 
 class _Graph:
     def __init__(self, client):
@@ -137,7 +173,7 @@ class _Graph:
             "nodes": [],
             "edges": [],
             "ontology": None,
-            "episodes": {}
+            "episodes": {},
         }
         self.client._save_graph(graph_id, g)
         self.client.current_graph_id = graph_id
@@ -158,16 +194,16 @@ class _Graph:
             ep_uuid = f"ep_{uuid.uuid4().hex[:12]}"
             g["episodes"][ep_uuid] = {
                 "uuid": ep_uuid,
-                "content": getattr(ep, 'content', str(ep)),
+                "content": getattr(ep, "content", str(ep)),
                 "created_at": datetime.now().isoformat(),
-                "processed": True
+                "processed": True,
             }
             results.append(EpisodeData(uuid=ep_uuid, content=""))
         self.client._save_graph(graph_id, g)
         return results
 
     def search(self, graph_id, query, **kwargs):
-        return type('SearchResult', (), {'results': [], 'total_count': 0})()
+        return type("SearchResult", (), {"results": [], "total_count": 0})()
 
     def delete(self, graph_id):
         path = self.client._graph_path(graph_id)
@@ -189,13 +225,13 @@ class Zep:
         return os.path.join(DATA_DIR, f"{graph_id}.json")
 
     def _save_graph(self, graph_id, data):
-        with open(self._graph_path(graph_id), 'w', encoding='utf-8') as f:
+        with open(self._graph_path(graph_id), "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
 
     def _load_graph(self, graph_id):
         path = self._graph_path(graph_id)
         if os.path.exists(path):
-            with open(path, encoding='utf-8') as f:
+            with open(path, encoding="utf-8") as f:
                 return json.load(f)
         return None
 
@@ -203,9 +239,10 @@ class Zep:
 # Re-export for imports like: from zep_cloud.external_clients.ontology import ...
 class external_clients:
     class ontology:
-        EntityModel = type('EntityModel', (), {})
-        EntityText = type('EntityText', (), {})
-        EdgeModel = type('EdgeModel', (), {})
+        EntityModel = type("EntityModel", (), {})
+        EntityText = type("EntityText", (), {})
+        EdgeModel = type("EdgeModel", (), {})
+
 
 # Error classes for import compatibility
 class InternalServerError(Exception):

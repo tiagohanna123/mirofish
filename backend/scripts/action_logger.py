@@ -48,7 +48,7 @@ class PlatformActionLogger:
         action_type: str,
         action_args: dict[str, Any] | None = None,
         result: str | None = None,
-        success: bool = True
+        success: bool = True,
     ):
         """记录一个动作"""
         entry = {
@@ -62,8 +62,8 @@ class PlatformActionLogger:
             "success": success,
         }
 
-        with open(self.log_path, 'a', encoding='utf-8') as f:
-            f.write(json.dumps(entry, ensure_ascii=False) + '\n')
+        with open(self.log_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
     def log_round_start(self, round_num: int, simulated_hour: int):
         """记录轮次开始"""
@@ -74,8 +74,8 @@ class PlatformActionLogger:
             "simulated_hour": simulated_hour,
         }
 
-        with open(self.log_path, 'a', encoding='utf-8') as f:
-            f.write(json.dumps(entry, ensure_ascii=False) + '\n')
+        with open(self.log_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
     def log_round_end(self, round_num: int, actions_count: int):
         """记录轮次结束"""
@@ -86,8 +86,8 @@ class PlatformActionLogger:
             "actions_count": actions_count,
         }
 
-        with open(self.log_path, 'a', encoding='utf-8') as f:
-            f.write(json.dumps(entry, ensure_ascii=False) + '\n')
+        with open(self.log_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
     def log_simulation_start(self, config: dict[str, Any]):
         """记录模拟开始"""
@@ -99,8 +99,8 @@ class PlatformActionLogger:
             "agents_count": len(config.get("agent_configs", [])),
         }
 
-        with open(self.log_path, 'a', encoding='utf-8') as f:
-            f.write(json.dumps(entry, ensure_ascii=False) + '\n')
+        with open(self.log_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
     def log_simulation_end(self, total_rounds: int, total_actions: int):
         """记录模拟结束"""
@@ -112,8 +112,8 @@ class PlatformActionLogger:
             "total_actions": total_actions,
         }
 
-        with open(self.log_path, 'a', encoding='utf-8') as f:
-            f.write(json.dumps(entry, ensure_ascii=False) + '\n')
+        with open(self.log_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
 
 class SimulationLogManager:
@@ -147,21 +147,21 @@ class SimulationLogManager:
         self._main_logger.handlers.clear()
 
         # 文件处理器
-        file_handler = logging.FileHandler(log_path, encoding='utf-8', mode='w')
+        file_handler = logging.FileHandler(log_path, encoding="utf-8", mode="w")
         file_handler.setLevel(logging.INFO)
-        file_handler.setFormatter(logging.Formatter(
-            '%(asctime)s - %(levelname)s - %(message)s',
-            datefmt='%Y-%m-%d %H:%M:%S'
-        ))
+        file_handler.setFormatter(
+            logging.Formatter(
+                "%(asctime)s - %(levelname)s - %(message)s", datefmt="%Y-%m-%d %H:%M:%S"
+            )
+        )
         self._main_logger.addHandler(file_handler)
 
         # 控制台处理器
         console_handler = logging.StreamHandler()
         console_handler.setLevel(logging.INFO)
-        console_handler.setFormatter(logging.Formatter(
-            '[%(asctime)s] %(message)s',
-            datefmt='%H:%M:%S'
-        ))
+        console_handler.setFormatter(
+            logging.Formatter("[%(asctime)s] %(message)s", datefmt="%H:%M:%S")
+        )
         self._main_logger.addHandler(console_handler)
 
         self._main_logger.propagate = False
@@ -198,6 +198,7 @@ class SimulationLogManager:
 
 # ============ 兼容旧接口 ============
 
+
 class ActionLogger:
     """
     动作日志记录器（兼容旧接口）
@@ -222,7 +223,7 @@ class ActionLogger:
         action_type: str,
         action_args: dict[str, Any] | None = None,
         result: str | None = None,
-        success: bool = True
+        success: bool = True,
     ):
         entry = {
             "round": round_num,
@@ -236,8 +237,8 @@ class ActionLogger:
             "success": success,
         }
 
-        with open(self.log_path, 'a', encoding='utf-8') as f:
-            f.write(json.dumps(entry, ensure_ascii=False) + '\n')
+        with open(self.log_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
     def log_round_start(self, round_num: int, simulated_hour: int, platform: str):
         entry = {
@@ -248,8 +249,8 @@ class ActionLogger:
             "simulated_hour": simulated_hour,
         }
 
-        with open(self.log_path, 'a', encoding='utf-8') as f:
-            f.write(json.dumps(entry, ensure_ascii=False) + '\n')
+        with open(self.log_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
     def log_round_end(self, round_num: int, actions_count: int, platform: str):
         entry = {
@@ -260,8 +261,8 @@ class ActionLogger:
             "actions_count": actions_count,
         }
 
-        with open(self.log_path, 'a', encoding='utf-8') as f:
-            f.write(json.dumps(entry, ensure_ascii=False) + '\n')
+        with open(self.log_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
     def log_simulation_start(self, platform: str, config: dict[str, Any]):
         entry = {
@@ -272,8 +273,8 @@ class ActionLogger:
             "agents_count": len(config.get("agent_configs", [])),
         }
 
-        with open(self.log_path, 'a', encoding='utf-8') as f:
-            f.write(json.dumps(entry, ensure_ascii=False) + '\n')
+        with open(self.log_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
     def log_simulation_end(self, platform: str, total_rounds: int, total_actions: int):
         entry = {
@@ -284,8 +285,8 @@ class ActionLogger:
             "total_actions": total_actions,
         }
 
-        with open(self.log_path, 'a', encoding='utf-8') as f:
-            f.write(json.dumps(entry, ensure_ascii=False) + '\n')
+        with open(self.log_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
 
 # 全局日志实例（兼容旧接口）

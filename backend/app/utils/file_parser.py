@@ -26,7 +26,7 @@ def _read_text_with_fallback(file_path: str) -> str:
 
     # 首先尝试 UTF-8
     try:
-        return data.decode('utf-8')
+        return data.decode("utf-8")
     except UnicodeDecodeError:
         pass
 
@@ -34,6 +34,7 @@ def _read_text_with_fallback(file_path: str) -> str:
     encoding = None
     try:
         from charset_normalizer import from_bytes
+
         best = from_bytes(data).best()
         if best and best.encoding:
             encoding = best.encoding
@@ -44,22 +45,23 @@ def _read_text_with_fallback(file_path: str) -> str:
     if not encoding:
         try:
             import chardet
+
             result = chardet.detect(data)
-            encoding = result.get('encoding') if result else None
+            encoding = result.get("encoding") if result else None
         except Exception:
             pass  # noqa: S110
 
     # 最终兜底：使用 UTF-8 + replace
     if not encoding:
-        encoding = 'utf-8'
+        encoding = "utf-8"
 
-    return data.decode(encoding, errors='replace')
+    return data.decode(encoding, errors="replace")
 
 
 class FileParser:
     """文件解析器"""
 
-    SUPPORTED_EXTENSIONS = {'.pdf', '.md', '.markdown', '.txt'}
+    SUPPORTED_EXTENSIONS = {".pdf", ".md", ".markdown", ".txt"}
 
     @classmethod
     def extract_text(cls, file_path: str) -> str:
@@ -82,11 +84,11 @@ class FileParser:
         if suffix not in cls.SUPPORTED_EXTENSIONS:
             raise ValueError(f"不支持的文件格式: {suffix}")
 
-        if suffix == '.pdf':
+        if suffix == ".pdf":
             return cls._extract_from_pdf(file_path)
-        elif suffix in {'.md', '.markdown'}:
+        elif suffix in {".md", ".markdown"}:
             return cls._extract_from_md(file_path)
-        elif suffix == '.txt':
+        elif suffix == ".txt":
             return cls._extract_from_txt(file_path)
 
         raise ValueError(f"无法处理的文件格式: {suffix}")
@@ -142,11 +144,7 @@ class FileParser:
         return "\n\n".join(all_texts)
 
 
-def split_text_into_chunks(
-    text: str,
-    chunk_size: int = 500,
-    overlap: int = 50
-) -> list[str]:
+def split_text_into_chunks(text: str, chunk_size: int = 500, overlap: int = 50) -> list[str]:
     """
     将文本分割成小块
 
@@ -170,7 +168,7 @@ def split_text_into_chunks(
         # 尝试在句子边界处分割
         if end < len(text):
             # 查找最近的句子结束符
-            for sep in ['。', '！', '？', '.\n', '!\n', '?\n', '\n\n', '. ', '! ', '? ']:
+            for sep in ["。", "！", "？", ".\n", "!\n", "?\n", "\n\n", ". ", "! ", "? "]:
                 last_sep = text[start:end].rfind(sep)
                 if last_sep != -1 and last_sep > chunk_size * 0.3:
                     end = start + last_sep + len(sep)
@@ -184,4 +182,3 @@ def split_text_into_chunks(
         start = end - overlap if end < len(text) else len(text)
 
     return chunks
-

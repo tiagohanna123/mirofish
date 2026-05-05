@@ -14,11 +14,7 @@ class TextProcessor:
         return FileParser.extract_from_multiple(file_paths)
 
     @staticmethod
-    def split_text(
-        text: str,
-        chunk_size: int = 500,
-        overlap: int = 50
-    ) -> list[str]:
+    def split_text(text: str, chunk_size: int = 500, overlap: int = 50) -> list[str]:
         """
         分割文本
 
@@ -48,14 +44,14 @@ class TextProcessor:
         import re
 
         # 标准化换行
-        text = text.replace('\r\n', '\n').replace('\r', '\n')
+        text = text.replace("\r\n", "\n").replace("\r", "\n")
 
         # 移除连续空行（保留最多两个换行）
-        text = re.sub(r'\n{3,}', '\n\n', text)
+        text = re.sub(r"\n{3,}", "\n\n", text)
 
         # 移除行首行尾空白
-        lines = [line.strip() for line in text.split('\n')]
-        text = '\n'.join(lines)
+        lines = [line.strip() for line in text.split("\n")]
+        text = "\n".join(lines)
 
         return text.strip()
 
@@ -64,7 +60,6 @@ class TextProcessor:
         """获取文本统计信息"""
         return {
             "total_chars": len(text),
-            "total_lines": text.count('\n') + 1,
+            "total_lines": text.count("\n") + 1,
             "total_words": len(text.split()),
         }
-

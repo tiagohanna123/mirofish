@@ -16,10 +16,7 @@ class LLMClient:
     """LLM客户端"""
 
     def __init__(
-        self,
-        api_key: str | None = None,
-        base_url: str | None = None,
-        model: str | None = None
+        self, api_key: str | None = None, base_url: str | None = None, model: str | None = None
     ):
         self.api_key = api_key or Config.LLM_API_KEY
         self.base_url = base_url or Config.LLM_BASE_URL
@@ -28,17 +25,14 @@ class LLMClient:
         if not self.api_key:
             raise ValueError("LLM_API_KEY 未配置")
 
-        self.client = OpenAI(
-            api_key=self.api_key,
-            base_url=self.base_url
-        )
+        self.client = OpenAI(api_key=self.api_key, base_url=self.base_url)
 
     def chat(
         self,
         messages: list[dict[str, str]],
         temperature: float = 0.7,
         max_tokens: int = 4096,
-        response_format: dict | None = None
+        response_format: dict | None = None,
     ) -> str:
         """
         发送聊天请求
@@ -65,14 +59,11 @@ class LLMClient:
         response = self.client.chat.completions.create(**kwargs)
         content = response.choices[0].message.content
         # 部分模型（如MiniMax M2.5）会在content中包含<think>思考内容，需要移除
-        content = re.sub(r'<think>[\s\S]*?</think>', '', content).strip()
+        content = re.sub(r"<think>[\s\S]*?</think>", "", content).strip()
         return content
 
     def chat_json(
-        self,
-        messages: list[dict[str, str]],
-        temperature: float = 0.3,
-        max_tokens: int = 4096
+        self, messages: list[dict[str, str]], temperature: float = 0.3, max_tokens: int = 4096
     ) -> dict[str, Any]:
         """
         发送聊天请求并返回JSON
@@ -89,16 +80,15 @@ class LLMClient:
             messages=messages,
             temperature=temperature,
             max_tokens=max_tokens,
-            response_format={"type": "json_object"}
+            response_format={"type": "json_object"},
         )
         # 清理markdown代码块标记
         cleaned_response = response.strip()
-        cleaned_response = re.sub(r'^```(?:json)?\s*\n?', '', cleaned_response, flags=re.IGNORECASE)
-        cleaned_response = re.sub(r'\n?```\s*$', '', cleaned_response)
+        cleaned_response = re.sub(r"^```(?:json)?\s*\n?", "", cleaned_response, flags=re.IGNORECASE)
+        cleaned_response = re.sub(r"\n?```\s*$", "", cleaned_response)
         cleaned_response = cleaned_response.strip()
 
         try:
             return json.loads(cleaned_response)
         except json.JSONDecodeError:
             raise ValueError(f"LLM返回的JSON格式无效: {cleaned_response}")
-

@@ -17,16 +17,18 @@ from ..config import Config
 
 class ProjectStatus(StrEnum):
     """项目状态"""
-    CREATED = "created"              # 刚创建，文件已上传
+
+    CREATED = "created"  # 刚创建，文件已上传
     ONTOLOGY_GENERATED = "ontology_generated"  # 本体已生成
-    GRAPH_BUILDING = "graph_building"    # 图谱构建中
+    GRAPH_BUILDING = "graph_building"  # 图谱构建中
     GRAPH_COMPLETED = "graph_completed"  # 图谱构建完成
-    FAILED = "failed"                # 失败
+    FAILED = "failed"  # 失败
 
 
 @dataclass
 class Project:
     """项目数据模型"""
+
     project_id: str
     name: str
     status: ProjectStatus
@@ -70,32 +72,32 @@ class Project:
             "simulation_requirement": self.simulation_requirement,
             "chunk_size": self.chunk_size,
             "chunk_overlap": self.chunk_overlap,
-            "error": self.error
+            "error": self.error,
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> 'Project':
+    def from_dict(cls, data: dict[str, Any]) -> "Project":
         """从字典创建"""
-        status = data.get('status', 'created')
+        status = data.get("status", "created")
         if isinstance(status, str):
             status = ProjectStatus(status)
 
         return cls(
-            project_id=data['project_id'],
-            name=data.get('name', 'Unnamed Project'),
+            project_id=data["project_id"],
+            name=data.get("name", "Unnamed Project"),
             status=status,
-            created_at=data.get('created_at', ''),
-            updated_at=data.get('updated_at', ''),
-            files=data.get('files', []),
-            total_text_length=data.get('total_text_length', 0),
-            ontology=data.get('ontology'),
-            analysis_summary=data.get('analysis_summary'),
-            graph_id=data.get('graph_id'),
-            graph_build_task_id=data.get('graph_build_task_id'),
-            simulation_requirement=data.get('simulation_requirement'),
-            chunk_size=data.get('chunk_size', 500),
-            chunk_overlap=data.get('chunk_overlap', 50),
-            error=data.get('error')
+            created_at=data.get("created_at", ""),
+            updated_at=data.get("updated_at", ""),
+            files=data.get("files", []),
+            total_text_length=data.get("total_text_length", 0),
+            ontology=data.get("ontology"),
+            analysis_summary=data.get("analysis_summary"),
+            graph_id=data.get("graph_id"),
+            graph_build_task_id=data.get("graph_build_task_id"),
+            simulation_requirement=data.get("simulation_requirement"),
+            chunk_size=data.get("chunk_size", 500),
+            chunk_overlap=data.get("chunk_overlap", 50),
+            error=data.get("error"),
         )
 
 
@@ -103,7 +105,7 @@ class ProjectManager:
     """项目管理器 - 负责项目的持久化存储和检索"""
 
     # 项目存储根目录
-    PROJECTS_DIR = os.path.join(Config.UPLOAD_FOLDER, 'projects')
+    PROJECTS_DIR = os.path.join(Config.UPLOAD_FOLDER, "projects")
 
     @classmethod
     def _ensure_projects_dir(cls):
@@ -118,17 +120,17 @@ class ProjectManager:
     @classmethod
     def _get_project_meta_path(cls, project_id: str) -> str:
         """获取项目元数据文件路径"""
-        return os.path.join(cls._get_project_dir(project_id), 'project.json')
+        return os.path.join(cls._get_project_dir(project_id), "project.json")
 
     @classmethod
     def _get_project_files_dir(cls, project_id: str) -> str:
         """获取项目文件存储目录"""
-        return os.path.join(cls._get_project_dir(project_id), 'files')
+        return os.path.join(cls._get_project_dir(project_id), "files")
 
     @classmethod
     def _get_project_text_path(cls, project_id: str) -> str:
         """获取项目提取文本存储路径"""
-        return os.path.join(cls._get_project_dir(project_id), 'extracted_text.txt')
+        return os.path.join(cls._get_project_dir(project_id), "extracted_text.txt")
 
     @classmethod
     def create_project(cls, name: str = "Unnamed Project") -> Project:
@@ -151,7 +153,7 @@ class ProjectManager:
             name=name,
             status=ProjectStatus.CREATED,
             created_at=now,
-            updated_at=now
+            updated_at=now,
         )
 
         # 创建项目目录结构
@@ -171,7 +173,7 @@ class ProjectManager:
         project.updated_at = datetime.now().isoformat()
         meta_path = cls._get_project_meta_path(project.project_id)
 
-        with open(meta_path, 'w', encoding='utf-8') as f:
+        with open(meta_path, "w", encoding="utf-8") as f:
             json.dump(project.to_dict(), f, ensure_ascii=False, indent=2)
 
     @classmethod
@@ -190,7 +192,7 @@ class ProjectManager:
         if not os.path.exists(meta_path):
             return None
 
-        with open(meta_path, encoding='utf-8') as f:
+        with open(meta_path, encoding="utf-8") as f:
             data = json.load(f)
 
         return Project.from_dict(data)
@@ -239,7 +241,9 @@ class ProjectManager:
         return True
 
     @classmethod
-    def save_file_to_project(cls, project_id: str, file_storage, original_filename: str) -> dict[str, str]:
+    def save_file_to_project(
+        cls, project_id: str, file_storage, original_filename: str
+    ) -> dict[str, str]:
         """
         保存上传的文件到项目目录
 
@@ -269,14 +273,14 @@ class ProjectManager:
             "original_filename": original_filename,
             "saved_filename": safe_filename,
             "path": file_path,
-            "size": file_size
+            "size": file_size,
         }
 
     @classmethod
     def save_extracted_text(cls, project_id: str, text: str) -> None:
         """保存提取的文本"""
         text_path = cls._get_project_text_path(project_id)
-        with open(text_path, 'w', encoding='utf-8') as f:
+        with open(text_path, "w", encoding="utf-8") as f:
             f.write(text)
 
     @classmethod
@@ -287,7 +291,7 @@ class ProjectManager:
         if not os.path.exists(text_path):
             return None
 
-        with open(text_path, encoding='utf-8') as f:
+        with open(text_path, encoding="utf-8") as f:
             return f.read()
 
     @classmethod
@@ -303,4 +307,3 @@ class ProjectManager:
             for f in os.listdir(files_dir)
             if os.path.isfile(os.path.join(files_dir, f))
         ]
-

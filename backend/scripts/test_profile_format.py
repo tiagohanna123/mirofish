@@ -74,7 +74,7 @@ def test_profile_formats():
         generator._save_twitter_csv(test_profiles, twitter_path)
 
         # 读取并验证CSV
-        with open(twitter_path, encoding='utf-8') as f:
+        with open(twitter_path, encoding="utf-8") as f:
             reader = csv.DictReader(f)
             rows = list(reader)
 
@@ -86,8 +86,16 @@ def test_profile_formats():
             print(f"     {key}: {value}")
 
         # 验证必需字段
-        required_twitter_fields = ['user_id', 'user_name', 'name', 'bio',
-                                   'friend_count', 'follower_count', 'statuses_count', 'created_at']
+        required_twitter_fields = [
+            "user_id",
+            "user_name",
+            "name",
+            "bio",
+            "friend_count",
+            "follower_count",
+            "statuses_count",
+            "created_at",
+        ]
         missing = set(required_twitter_fields) - set(rows[0].keys())
         if missing:
             print(f"\n   [错误] 缺少字段: {missing}")
@@ -100,7 +108,7 @@ def test_profile_formats():
         generator._save_reddit_json(test_profiles, reddit_path)
 
         # 读取并验证JSON
-        with open(reddit_path, encoding='utf-8') as f:
+        with open(reddit_path, encoding="utf-8") as f:
             reddit_data = json.load(f)
 
         print(f"   文件: {reddit_path}")
@@ -110,8 +118,15 @@ def test_profile_formats():
         print(json.dumps(reddit_data[0], ensure_ascii=False, indent=4))
 
         # 验证详细格式字段
-        required_reddit_fields = ['realname', 'username', 'bio', 'persona']
-        optional_reddit_fields = ['age', 'gender', 'mbti', 'country', 'profession', 'interested_topics']
+        required_reddit_fields = ["realname", "username", "bio", "persona"]
+        optional_reddit_fields = [
+            "age",
+            "gender",
+            "mbti",
+            "country",
+            "profession",
+            "interested_topics",
+        ]
 
         missing = set(required_reddit_fields) - set(reddit_data[0].keys())
         if missing:
@@ -153,7 +168,7 @@ def show_expected_formats():
             "mbti": "ESTJ",
             "country": "UK",
             "profession": "Hospitality & Tourism",
-            "interested_topics": ["Economics", "Business"]
+            "interested_topics": ["Economics", "Business"],
         }
     ]
     print(json.dumps(reddit_example, ensure_ascii=False, indent=2))
@@ -162,5 +177,3 @@ def show_expected_formats():
 if __name__ == "__main__":
     test_profile_formats()
     show_expected_formats()
-
-

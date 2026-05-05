@@ -11,6 +11,7 @@ The tests match the ACTUAL behavior of the existing endpoints (which may return
 500 for missing resources or 200 with empty data, rather than proper 404s).
 """
 
+
 class TestHealthEndpoint:
     """Tests for the root /health endpoint."""
 

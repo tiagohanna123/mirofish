@@ -32,35 +32,43 @@ OASIS 双平台并行模拟预设脚本
 import os
 import sys
 
-if sys.platform == 'win32':
+if sys.platform == "win32":
     # 设置 Python 默认 I/O 编码为 UTF-8
     # 这会影响所有未指定编码的 open() 调用
-    os.environ.setdefault('PYTHONUTF8', '1')
-    os.environ.setdefault('PYTHONIOENCODING', 'utf-8')
+    os.environ.setdefault("PYTHONUTF8", "1")
+    os.environ.setdefault("PYTHONIOENCODING", "utf-8")
 
     # 重新配置标准输出流为 UTF-8（解决控制台中文乱码）
-    if hasattr(sys.stdout, 'reconfigure'):
-        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-    if hasattr(sys.stderr, 'reconfigure'):
-        sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
     # 强制设置默认编码（影响 open() 函数的默认编码）
     # 注意：这需要在 Python 启动时就设置，运行时设置可能不生效
     # 所以我们还需要 monkey-patch 内置的 open 函数
     import builtins
+
     _original_open = builtins.open
 
-    def _utf8_open(file, mode='r', buffering=-1, encoding=None, errors=None,
-                   newline=None, closefd=True, opener=None):
+    def _utf8_open(
+        file,
+        mode="r",
+        buffering=-1,
+        encoding=None,
+        errors=None,
+        newline=None,
+        closefd=True,
+        opener=None,
+    ):
         """
         包装 open() 函数，对于文本模式默认使用 UTF-8 编码
         这可以修复第三方库（如 OASIS）读取文件时未指定编码的问题
         """
         # 只对文本模式（非二进制）且未指定编码的情况设置默认编码
-        if encoding is None and 'b' not in mode:
-            encoding = 'utf-8'
-        return _original_open(file, mode, buffering, encoding, errors,
-                              newline, closefd, opener)
+        if encoding is None and "b" not in mode:
+            encoding = "utf-8"
+        return _original_open(file, mode, buffering, encoding, errors, newline, closefd, opener)
 
     builtins.open = _utf8_open
 
@@ -81,21 +89,21 @@ _cleanup_done = False
 # 添加 backend 目录到路径
 # 脚本固定位于 backend/scripts/ 目录
 _scripts_dir = os.path.dirname(os.path.abspath(__file__))
-_backend_dir = os.path.abspath(os.path.join(_scripts_dir, '..'))
-_project_root = os.path.abspath(os.path.join(_backend_dir, '..'))
+_backend_dir = os.path.abspath(os.path.join(_scripts_dir, ".."))
+_project_root = os.path.abspath(os.path.join(_backend_dir, ".."))
 sys.path.insert(0, _scripts_dir)
 sys.path.insert(0, _backend_dir)
 
 # 加载项目根目录的 .env 文件（包含 LLM_API_KEY 等配置）
 from dotenv import load_dotenv
 
-_env_file = os.path.join(_project_root, '.env')
+_env_file = os.path.join(_project_root, ".env")
 if os.path.exists(_env_file):
     load_dotenv(_env_file)
     print(f"已加载环境配置: {_env_file}")
 else:
     # 尝试加载 backend/.env
-    _backend_env = os.path.join(_backend_dir, '.env')
+    _backend_env = os.path.join(_backend_dir, ".env")
     if os.path.exists(_backend_env):
         load_dotenv(_backend_env)
         print(f"已加载环境配置: {_backend_env}")
@@ -106,7 +114,9 @@ class MaxTokensWarningFilter(logging.Filter):
 
     def filter(self, record):
         # 过滤掉包含 max_tokens 警告的日志
-        return not ("max_tokens" in record.getMessage() and "Invalid or missing" in record.getMessage())
+        return not (
+            "max_tokens" in record.getMessage() and "Invalid or missing" in record.getMessage()
+        )
 
 
 # 在模块加载时立即添加过滤器，确保在 camel 代码执行前生效
@@ -148,6 +158,7 @@ def init_logging_for_simulation(simulation_dir: str):
     old_log_dir = os.path.join(simulation_dir, "log")
     if os.path.exists(old_log_dir):
         import shutil
+
         shutil.rmtree(old_log_dir, ignore_errors=True)
 
 
@@ -205,8 +216,10 @@ IPC_COMMANDS_DIR = "ipc_commands"
 IPC_RESPONSES_DIR = "ipc_responses"
 ENV_STATUS_FILE = "env_status.json"
 
+
 class CommandType:
     """命令类型常量"""
+
     INTERVIEW = "interview"
     BATCH_INTERVIEW = "batch_interview"
     CLOSE_ENV = "close_env"
@@ -225,7 +238,7 @@ class ParallelIPCHandler:
         twitter_env=None,
         twitter_agent_graph=None,
         reddit_env=None,
-        reddit_agent_graph=None
+        reddit_agent_graph=None,
     ):
         self.simulation_dir = simulation_dir
         self.twitter_env = twitter_env
@@ -243,13 +256,18 @@ class ParallelIPCHandler:
 
     def update_status(self, status: str):
         """更新环境状态"""
-        with open(self.status_file, 'w', encoding='utf-8') as f:
-            json.dump({
-                "status": status,
-                "twitter_available": self.twitter_env is not None,
-                "reddit_available": self.reddit_env is not None,
-                "timestamp": datetime.now().isoformat()
-            }, f, ensure_ascii=False, indent=2)
+        with open(self.status_file, "w", encoding="utf-8") as f:
+            json.dump(
+                {
+                    "status": status,
+                    "twitter_available": self.twitter_env is not None,
+                    "reddit_available": self.reddit_env is not None,
+                    "timestamp": datetime.now().isoformat(),
+                },
+                f,
+                ensure_ascii=False,
+                indent=2,
+            )
 
     def poll_command(self) -> dict[str, Any] | None:
         """轮询获取待处理命令"""
@@ -259,7 +277,7 @@ class ParallelIPCHandler:
         # 获取命令文件（按时间排序）
         command_files = []
         for filename in os.listdir(self.commands_dir):
-            if filename.endswith('.json'):
+            if filename.endswith(".json"):
                 filepath = os.path.join(self.commands_dir, filename)
                 command_files.append((filepath, os.path.getmtime(filepath)))
 
@@ -267,7 +285,7 @@ class ParallelIPCHandler:
 
         for filepath, _ in command_files:
             try:
-                with open(filepath, encoding='utf-8') as f:
+                with open(filepath, encoding="utf-8") as f:
                     return json.load(f)
             except (json.JSONDecodeError, OSError):
                 continue
@@ -281,11 +299,11 @@ class ParallelIPCHandler:
             "status": status,
             "result": result,
             "error": error,
-            "timestamp": datetime.now().isoformat()
+            "timestamp": datetime.now().isoformat(),
         }
 
         response_file = os.path.join(self.responses_dir, f"{command_id}.json")
-        with open(response_file, 'w', encoding='utf-8') as f:
+        with open(response_file, "w", encoding="utf-8") as f:
             json.dump(response, f, ensure_ascii=False, indent=2)
 
         # 删除命令文件
@@ -310,7 +328,9 @@ class ParallelIPCHandler:
         else:
             return None, None, None
 
-    async def _interview_single_platform(self, agent_id: int, prompt: str, platform: str) -> dict[str, Any]:
+    async def _interview_single_platform(
+        self, agent_id: int, prompt: str, platform: str
+    ) -> dict[str, Any]:
         """
         在单个平台上执行Interview
 
@@ -325,8 +345,7 @@ class ParallelIPCHandler:
         try:
             agent = agent_graph.get_agent(agent_id)
             interview_action = ManualAction(
-                action_type=ActionType.INTERVIEW,
-                action_args={"prompt": prompt}
+                action_type=ActionType.INTERVIEW, action_args={"prompt": prompt}
             )
             actions = {agent: interview_action}
             await env.step(actions)
@@ -338,7 +357,9 @@ class ParallelIPCHandler:
         except Exception as e:
             return {"platform": platform, "error": str(e)}
 
-    async def handle_interview(self, command_id: str, agent_id: int, prompt: str, platform: str = None) -> bool:
+    async def handle_interview(
+        self, command_id: str, agent_id: int, prompt: str, platform: str = None
+    ) -> bool:
         """
         处理单个Agent采访命令
 
@@ -360,7 +381,9 @@ class ParallelIPCHandler:
 
             if "error" in result:
                 self.send_response(command_id, "failed", error=result["error"])
-                print(f"  Interview失败: agent_id={agent_id}, platform={platform}, error={result['error']}")
+                print(
+                    f"  Interview失败: agent_id={agent_id}, platform={platform}, error={result['error']}"
+                )
                 return False
             else:
                 self.send_response(command_id, "completed", result=result)
@@ -372,11 +395,7 @@ class ParallelIPCHandler:
             self.send_response(command_id, "failed", error="没有可用的模拟环境")
             return False
 
-        results = {
-            "agent_id": agent_id,
-            "prompt": prompt,
-            "platforms": {}
-        }
+        results = {"agent_id": agent_id, "prompt": prompt, "platforms": {}}
         success_count = 0
 
         # 并行采访两个平台
@@ -394,14 +413,18 @@ class ParallelIPCHandler:
         # 并行执行
         platform_results = await asyncio.gather(*tasks)
 
-        for platform_name, platform_result in zip(platforms_to_interview, platform_results, strict=False):
+        for platform_name, platform_result in zip(
+            platforms_to_interview, platform_results, strict=False
+        ):
             results["platforms"][platform_name] = platform_result
             if "error" not in platform_result:
                 success_count += 1
 
         if success_count > 0:
             self.send_response(command_id, "completed", result=results)
-            print(f"  Interview完成: agent_id={agent_id}, 成功平台数={success_count}/{len(platforms_to_interview)}")
+            print(
+                f"  Interview完成: agent_id={agent_id}, 成功平台数={success_count}/{len(platforms_to_interview)}"
+            )
             return True
         else:
             errors = [f"{p}: {r.get('error', '未知错误')}" for p, r in results["platforms"].items()]
@@ -409,7 +432,9 @@ class ParallelIPCHandler:
             print(f"  Interview失败: agent_id={agent_id}, 所有平台都失败")
             return False
 
-    async def handle_batch_interview(self, command_id: str, interviews: list[dict], platform: str = None) -> bool:
+    async def handle_batch_interview(
+        self, command_id: str, interviews: list[dict], platform: str = None
+    ) -> bool:
         """
         处理批量采访命令
 
@@ -455,8 +480,7 @@ class ParallelIPCHandler:
                     try:
                         agent = self.twitter_agent_graph.get_agent(agent_id)
                         twitter_actions[agent] = ManualAction(
-                            action_type=ActionType.INTERVIEW,
-                            action_args={"prompt": prompt}
+                            action_type=ActionType.INTERVIEW, action_args={"prompt": prompt}
                         )
                     except Exception as e:
                         print(f"  警告: 无法获取Twitter Agent {agent_id}: {e}")
@@ -482,8 +506,7 @@ class ParallelIPCHandler:
                     try:
                         agent = self.reddit_agent_graph.get_agent(agent_id)
                         reddit_actions[agent] = ManualAction(
-                            action_type=ActionType.INTERVIEW,
-                            action_args={"prompt": prompt}
+                            action_type=ActionType.INTERVIEW, action_args={"prompt": prompt}
                         )
                     except Exception as e:
                         print(f"  警告: 无法获取Reddit Agent {agent_id}: {e}")
@@ -500,10 +523,11 @@ class ParallelIPCHandler:
                 print(f"  Reddit批量Interview失败: {e}")
 
         if results:
-            self.send_response(command_id, "completed", result={
-                "interviews_count": len(results),
-                "results": results
-            })
+            self.send_response(
+                command_id,
+                "completed",
+                result={"interviews_count": len(results), "results": results},
+            )
             print(f"  批量Interview完成: {len(results)} 个Agent")
             return True
         else:
@@ -514,11 +538,7 @@ class ParallelIPCHandler:
         """从数据库获取最新的Interview结果"""
         db_path = os.path.join(self.simulation_dir, f"{platform}_simulation.db")
 
-        result = {
-            "agent_id": agent_id,
-            "response": None,
-            "timestamp": None
-        }
+        result = {"agent_id": agent_id, "response": None, "timestamp": None}
 
         if not os.path.exists(db_path):
             return result
@@ -528,13 +548,16 @@ class ParallelIPCHandler:
             cursor = conn.cursor()
 
             # 查询最新的Interview记录
-            cursor.execute("""
+            cursor.execute(
+                """
                 SELECT user_id, info, created_at
                 FROM trace
                 WHERE action = ? AND user_id = ?
                 ORDER BY created_at DESC
                 LIMIT 1
-            """, (ActionType.INTERVIEW.value, agent_id))
+            """,
+                (ActionType.INTERVIEW.value, agent_id),
+            )
 
             row = cursor.fetchone()
             if row:
@@ -572,18 +595,13 @@ class ParallelIPCHandler:
 
         if command_type == CommandType.INTERVIEW:
             await self.handle_interview(
-                command_id,
-                args.get("agent_id", 0),
-                args.get("prompt", ""),
-                args.get("platform")
+                command_id, args.get("agent_id", 0), args.get("prompt", ""), args.get("platform")
             )
             return True
 
         elif command_type == CommandType.BATCH_INTERVIEW:
             await self.handle_batch_interview(
-                command_id,
-                args.get("interviews", []),
-                args.get("platform")
+                command_id, args.get("interviews", []), args.get("platform")
             )
             return True
 
@@ -599,30 +617,30 @@ class ParallelIPCHandler:
 
 def load_config(config_path: str) -> dict[str, Any]:
     """加载配置文件"""
-    with open(config_path, encoding='utf-8') as f:
+    with open(config_path, encoding="utf-8") as f:
         return json.load(f)
 
 
 # 需要过滤掉的非核心动作类型（这些动作对分析价值较低）
-FILTERED_ACTIONS = {'refresh', 'sign_up'}
+FILTERED_ACTIONS = {"refresh", "sign_up"}
 
 # 动作类型映射表（数据库中的名称 -> 标准名称）
 ACTION_TYPE_MAP = {
-    'create_post': 'CREATE_POST',
-    'like_post': 'LIKE_POST',
-    'dislike_post': 'DISLIKE_POST',
-    'repost': 'REPOST',
-    'quote_post': 'QUOTE_POST',
-    'follow': 'FOLLOW',
-    'mute': 'MUTE',
-    'create_comment': 'CREATE_COMMENT',
-    'like_comment': 'LIKE_COMMENT',
-    'dislike_comment': 'DISLIKE_COMMENT',
-    'search_posts': 'SEARCH_POSTS',
-    'search_user': 'SEARCH_USER',
-    'trend': 'TREND',
-    'do_nothing': 'DO_NOTHING',
-    'interview': 'INTERVIEW',
+    "create_post": "CREATE_POST",
+    "like_post": "LIKE_POST",
+    "dislike_post": "DISLIKE_POST",
+    "repost": "REPOST",
+    "quote_post": "QUOTE_POST",
+    "follow": "FOLLOW",
+    "mute": "MUTE",
+    "create_comment": "CREATE_COMMENT",
+    "like_comment": "LIKE_COMMENT",
+    "dislike_comment": "DISLIKE_COMMENT",
+    "search_posts": "SEARCH_POSTS",
+    "search_user": "SEARCH_USER",
+    "trend": "TREND",
+    "do_nothing": "DO_NOTHING",
+    "interview": "INTERVIEW",
 }
 
 
@@ -651,9 +669,7 @@ def get_agent_names_from_config(config: dict[str, Any]) -> dict[int, str]:
 
 
 def fetch_new_actions_from_db(
-    db_path: str,
-    last_rowid: int,
-    agent_names: dict[int, str]
+    db_path: str, last_rowid: int, agent_names: dict[int, str]
 ) -> tuple[list[dict[str, Any]], int]:
     """
     从数据库中获取新的动作记录，并补充完整的上下文信息
@@ -680,12 +696,15 @@ def fetch_new_actions_from_db(
 
         # 使用 rowid 来追踪已处理的记录（rowid 是 SQLite 的内置自增字段）
         # 这样可以避免 created_at 格式差异问题（Twitter 用整数，Reddit 用日期时间字符串）
-        cursor.execute("""
+        cursor.execute(
+            """
             SELECT rowid, user_id, action, info
             FROM trace
             WHERE rowid > ?
             ORDER BY rowid ASC
-        """, (last_rowid,))
+        """,
+            (last_rowid,),
+        )
 
         for rowid, user_id, action, info_json in cursor.fetchall():
             # 更新最大 rowid
@@ -703,24 +722,24 @@ def fetch_new_actions_from_db(
 
             # 精简 action_args，只保留关键字段（保留完整内容，不截断）
             simplified_args = {}
-            if 'content' in action_args:
-                simplified_args['content'] = action_args['content']
-            if 'post_id' in action_args:
-                simplified_args['post_id'] = action_args['post_id']
-            if 'comment_id' in action_args:
-                simplified_args['comment_id'] = action_args['comment_id']
-            if 'quoted_id' in action_args:
-                simplified_args['quoted_id'] = action_args['quoted_id']
-            if 'new_post_id' in action_args:
-                simplified_args['new_post_id'] = action_args['new_post_id']
-            if 'follow_id' in action_args:
-                simplified_args['follow_id'] = action_args['follow_id']
-            if 'query' in action_args:
-                simplified_args['query'] = action_args['query']
-            if 'like_id' in action_args:
-                simplified_args['like_id'] = action_args['like_id']
-            if 'dislike_id' in action_args:
-                simplified_args['dislike_id'] = action_args['dislike_id']
+            if "content" in action_args:
+                simplified_args["content"] = action_args["content"]
+            if "post_id" in action_args:
+                simplified_args["post_id"] = action_args["post_id"]
+            if "comment_id" in action_args:
+                simplified_args["comment_id"] = action_args["comment_id"]
+            if "quoted_id" in action_args:
+                simplified_args["quoted_id"] = action_args["quoted_id"]
+            if "new_post_id" in action_args:
+                simplified_args["new_post_id"] = action_args["new_post_id"]
+            if "follow_id" in action_args:
+                simplified_args["follow_id"] = action_args["follow_id"]
+            if "query" in action_args:
+                simplified_args["query"] = action_args["query"]
+            if "like_id" in action_args:
+                simplified_args["like_id"] = action_args["like_id"]
+            if "dislike_id" in action_args:
+                simplified_args["dislike_id"] = action_args["dislike_id"]
 
             # 转换动作类型名称
             action_type = ACTION_TYPE_MAP.get(action, action.upper())
@@ -728,12 +747,14 @@ def fetch_new_actions_from_db(
             # 补充上下文信息（帖子内容、用户名等）
             _enrich_action_context(cursor, action_type, simplified_args, agent_names)
 
-            actions.append({
-                'agent_id': user_id,
-                'agent_name': agent_names.get(user_id, f'Agent_{user_id}'),
-                'action_type': action_type,
-                'action_args': simplified_args,
-            })
+            actions.append(
+                {
+                    "agent_id": user_id,
+                    "agent_name": agent_names.get(user_id, f"Agent_{user_id}"),
+                    "action_type": action_type,
+                    "action_args": simplified_args,
+                }
+            )
 
         conn.close()
     except Exception as e:
@@ -743,10 +764,7 @@ def fetch_new_actions_from_db(
 
 
 def _enrich_action_context(
-    cursor,
-    action_type: str,
-    action_args: dict[str, Any],
-    agent_names: dict[int, str]
+    cursor, action_type: str, action_args: dict[str, Any], agent_names: dict[int, str]
 ) -> None:
     """
     为动作补充上下文信息（帖子内容、用户名等）
@@ -759,102 +777,107 @@ def _enrich_action_context(
     """
     try:
         # 点赞/踩帖子：补充帖子内容和作者
-        if action_type in ('LIKE_POST', 'DISLIKE_POST'):
-            post_id = action_args.get('post_id')
+        if action_type in ("LIKE_POST", "DISLIKE_POST"):
+            post_id = action_args.get("post_id")
             if post_id:
                 post_info = _get_post_info(cursor, post_id, agent_names)
                 if post_info:
-                    action_args['post_content'] = post_info.get('content', '')
-                    action_args['post_author_name'] = post_info.get('author_name', '')
+                    action_args["post_content"] = post_info.get("content", "")
+                    action_args["post_author_name"] = post_info.get("author_name", "")
 
         # 转发帖子：补充原帖内容和作者
-        elif action_type == 'REPOST':
-            new_post_id = action_args.get('new_post_id')
+        elif action_type == "REPOST":
+            new_post_id = action_args.get("new_post_id")
             if new_post_id:
                 # 转发帖子的 original_post_id 指向原帖
-                cursor.execute("""
+                cursor.execute(
+                    """
                     SELECT original_post_id FROM post WHERE post_id = ?
-                """, (new_post_id,))
+                """,
+                    (new_post_id,),
+                )
                 row = cursor.fetchone()
                 if row and row[0]:
                     original_post_id = row[0]
                     original_info = _get_post_info(cursor, original_post_id, agent_names)
                     if original_info:
-                        action_args['original_content'] = original_info.get('content', '')
-                        action_args['original_author_name'] = original_info.get('author_name', '')
+                        action_args["original_content"] = original_info.get("content", "")
+                        action_args["original_author_name"] = original_info.get("author_name", "")
 
         # 引用帖子：补充原帖内容、作者和引用评论
-        elif action_type == 'QUOTE_POST':
-            quoted_id = action_args.get('quoted_id')
-            new_post_id = action_args.get('new_post_id')
+        elif action_type == "QUOTE_POST":
+            quoted_id = action_args.get("quoted_id")
+            new_post_id = action_args.get("new_post_id")
 
             if quoted_id:
                 original_info = _get_post_info(cursor, quoted_id, agent_names)
                 if original_info:
-                    action_args['original_content'] = original_info.get('content', '')
-                    action_args['original_author_name'] = original_info.get('author_name', '')
+                    action_args["original_content"] = original_info.get("content", "")
+                    action_args["original_author_name"] = original_info.get("author_name", "")
 
             # 获取引用帖子的评论内容（quote_content）
             if new_post_id:
-                cursor.execute("""
+                cursor.execute(
+                    """
                     SELECT quote_content FROM post WHERE post_id = ?
-                """, (new_post_id,))
+                """,
+                    (new_post_id,),
+                )
                 row = cursor.fetchone()
                 if row and row[0]:
-                    action_args['quote_content'] = row[0]
+                    action_args["quote_content"] = row[0]
 
         # 关注用户：补充被关注用户的名称
-        elif action_type == 'FOLLOW':
-            follow_id = action_args.get('follow_id')
+        elif action_type == "FOLLOW":
+            follow_id = action_args.get("follow_id")
             if follow_id:
                 # 从 follow 表获取 followee_id
-                cursor.execute("""
+                cursor.execute(
+                    """
                     SELECT followee_id FROM follow WHERE follow_id = ?
-                """, (follow_id,))
+                """,
+                    (follow_id,),
+                )
                 row = cursor.fetchone()
                 if row:
                     followee_id = row[0]
                     target_name = _get_user_name(cursor, followee_id, agent_names)
                     if target_name:
-                        action_args['target_user_name'] = target_name
+                        action_args["target_user_name"] = target_name
 
         # 屏蔽用户：补充被屏蔽用户的名称
-        elif action_type == 'MUTE':
+        elif action_type == "MUTE":
             # 从 action_args 中获取 user_id 或 target_id
-            target_id = action_args.get('user_id') or action_args.get('target_id')
+            target_id = action_args.get("user_id") or action_args.get("target_id")
             if target_id:
                 target_name = _get_user_name(cursor, target_id, agent_names)
                 if target_name:
-                    action_args['target_user_name'] = target_name
+                    action_args["target_user_name"] = target_name
 
         # 点赞/踩评论：补充评论内容和作者
-        elif action_type in ('LIKE_COMMENT', 'DISLIKE_COMMENT'):
-            comment_id = action_args.get('comment_id')
+        elif action_type in ("LIKE_COMMENT", "DISLIKE_COMMENT"):
+            comment_id = action_args.get("comment_id")
             if comment_id:
                 comment_info = _get_comment_info(cursor, comment_id, agent_names)
                 if comment_info:
-                    action_args['comment_content'] = comment_info.get('content', '')
-                    action_args['comment_author_name'] = comment_info.get('author_name', '')
+                    action_args["comment_content"] = comment_info.get("content", "")
+                    action_args["comment_author_name"] = comment_info.get("author_name", "")
 
         # 发表评论：补充所评论的帖子信息
-        elif action_type == 'CREATE_COMMENT':
-            post_id = action_args.get('post_id')
+        elif action_type == "CREATE_COMMENT":
+            post_id = action_args.get("post_id")
             if post_id:
                 post_info = _get_post_info(cursor, post_id, agent_names)
                 if post_info:
-                    action_args['post_content'] = post_info.get('content', '')
-                    action_args['post_author_name'] = post_info.get('author_name', '')
+                    action_args["post_content"] = post_info.get("content", "")
+                    action_args["post_author_name"] = post_info.get("author_name", "")
 
     except Exception as e:
         # 补充上下文失败不影响主流程
         print(f"补充动作上下文失败: {e}")
 
 
-def _get_post_info(
-    cursor,
-    post_id: int,
-    agent_names: dict[int, str]
-) -> dict[str, str] | None:
+def _get_post_info(cursor, post_id: int, agent_names: dict[int, str]) -> dict[str, str] | None:
     """
     获取帖子信息
 
@@ -867,20 +890,23 @@ def _get_post_info(
         包含 content 和 author_name 的字典，或 None
     """
     try:
-        cursor.execute("""
+        cursor.execute(
+            """
             SELECT p.content, p.user_id, u.agent_id
             FROM post p
             LEFT JOIN user u ON p.user_id = u.user_id
             WHERE p.post_id = ?
-        """, (post_id,))
+        """,
+            (post_id,),
+        )
         row = cursor.fetchone()
         if row:
-            content = row[0] or ''
+            content = row[0] or ""
             user_id = row[1]
             agent_id = row[2]
 
             # 优先使用 agent_names 中的名称
-            author_name = ''
+            author_name = ""
             if agent_id is not None and agent_id in agent_names:
                 author_name = agent_names[agent_id]
             elif user_id:
@@ -888,19 +914,15 @@ def _get_post_info(
                 cursor.execute("SELECT name, user_name FROM user WHERE user_id = ?", (user_id,))
                 user_row = cursor.fetchone()
                 if user_row:
-                    author_name = user_row[0] or user_row[1] or ''
+                    author_name = user_row[0] or user_row[1] or ""
 
-            return {'content': content, 'author_name': author_name}
+            return {"content": content, "author_name": author_name}
     except Exception:
         pass  # noqa: S110
     return None
 
 
-def _get_user_name(
-    cursor,
-    user_id: int,
-    agent_names: dict[int, str]
-) -> str | None:
+def _get_user_name(cursor, user_id: int, agent_names: dict[int, str]) -> str | None:
     """
     获取用户名称
 
@@ -913,9 +935,12 @@ def _get_user_name(
         用户名称，或 None
     """
     try:
-        cursor.execute("""
+        cursor.execute(
+            """
             SELECT agent_id, name, user_name FROM user WHERE user_id = ?
-        """, (user_id,))
+        """,
+            (user_id,),
+        )
         row = cursor.fetchone()
         if row:
             agent_id = row[0]
@@ -925,16 +950,14 @@ def _get_user_name(
             # 优先使用 agent_names 中的名称
             if agent_id is not None and agent_id in agent_names:
                 return agent_names[agent_id]
-            return name or user_name or ''
+            return name or user_name or ""
     except Exception:
         pass  # noqa: S110
     return None
 
 
 def _get_comment_info(
-    cursor,
-    comment_id: int,
-    agent_names: dict[int, str]
+    cursor, comment_id: int, agent_names: dict[int, str]
 ) -> dict[str, str] | None:
     """
     获取评论信息
@@ -948,20 +971,23 @@ def _get_comment_info(
         包含 content 和 author_name 的字典，或 None
     """
     try:
-        cursor.execute("""
+        cursor.execute(
+            """
             SELECT c.content, c.user_id, u.agent_id
             FROM comment c
             LEFT JOIN user u ON c.user_id = u.user_id
             WHERE c.comment_id = ?
-        """, (comment_id,))
+        """,
+            (comment_id,),
+        )
         row = cursor.fetchone()
         if row:
-            content = row[0] or ''
+            content = row[0] or ""
             user_id = row[1]
             agent_id = row[2]
 
             # 优先使用 agent_names 中的名称
-            author_name = ''
+            author_name = ""
             if agent_id is not None and agent_id in agent_names:
                 author_name = agent_names[agent_id]
             elif user_id:
@@ -969,9 +995,9 @@ def _get_comment_info(
                 cursor.execute("SELECT name, user_name FROM user WHERE user_id = ?", (user_id,))
                 user_row = cursor.fetchone()
                 if user_row:
-                    author_name = user_row[0] or user_row[1] or ''
+                    author_name = user_row[0] or user_row[1] or ""
 
-            return {'content': content, 'author_name': author_name}
+            return {"content": content, "author_name": author_name}
     except Exception:
         pass  # noqa: S110
     return None
@@ -1025,7 +1051,9 @@ def create_model(config: dict[str, Any], use_boost: bool = False):
     if llm_base_url:
         os.environ["OPENAI_API_BASE_URL"] = llm_base_url
 
-    print(f"{config_label} model={llm_model}, base_url={llm_base_url[:40] if llm_base_url else '默认'}...")
+    print(
+        f"{config_label} model={llm_model}, base_url={llm_base_url[:40] if llm_base_url else '默认'}..."
+    )
 
     return ModelFactory.create(
         model_platform=ModelPlatformType.OPENAI,
@@ -1034,10 +1062,7 @@ def create_model(config: dict[str, Any], use_boost: bool = False):
 
 
 def get_active_agents_for_round(
-    env,
-    config: dict[str, Any],
-    current_hour: int,
-    round_num: int
+    env, config: dict[str, Any], current_hour: int, round_num: int
 ) -> list:
     """根据时间和配置决定本轮激活哪些Agent"""
     time_config = config.get("time_config", {})
@@ -1070,10 +1095,9 @@ def get_active_agents_for_round(
         if random.random() < activity_level:
             candidates.append(agent_id)
 
-    selected_ids = random.sample(
-        candidates,
-        min(target_count, len(candidates))
-    ) if candidates else []
+    selected_ids = (
+        random.sample(candidates, min(target_count, len(candidates))) if candidates else []
+    )
 
     active_agents = []
     for agent_id in selected_ids:
@@ -1088,6 +1112,7 @@ def get_active_agents_for_round(
 
 class PlatformSimulation:
     """平台模拟结果容器"""
+
     def __init__(self):
         self.env = None
         self.agent_graph = None
@@ -1099,7 +1124,7 @@ async def run_twitter_simulation(
     simulation_dir: str,
     action_logger: PlatformActionLogger | None = None,
     main_logger: SimulationLogManager | None = None,
-    max_rounds: int | None = None
+    max_rounds: int | None = None,
 ) -> PlatformSimulation:
     """运行Twitter模拟
 
@@ -1142,7 +1167,7 @@ async def run_twitter_simulation(
     # 如果配置中没有某个 agent，则使用 OASIS 的默认名称
     for agent_id, agent in result.agent_graph.get_agents():
         if agent_id not in agent_names:
-            agent_names[agent_id] = getattr(agent, 'name', f'Agent_{agent_id}')
+            agent_names[agent_id] = getattr(agent, "name", f"Agent_{agent_id}")
 
     db_path = os.path.join(simulation_dir, "twitter_simulation.db")
     if os.path.exists(db_path):
@@ -1181,8 +1206,7 @@ async def run_twitter_simulation(
             try:
                 agent = result.env.agent_graph.get_agent(agent_id)
                 initial_actions[agent] = ManualAction(
-                    action_type=ActionType.CREATE_POST,
-                    action_args={"content": content}
+                    action_type=ActionType.CREATE_POST, action_args={"content": content}
                 )
 
                 if action_logger:
@@ -1191,7 +1215,7 @@ async def run_twitter_simulation(
                         agent_id=agent_id,
                         agent_name=agent_names.get(agent_id, f"Agent_{agent_id}"),
                         action_type="CREATE_POST",
-                        action_args={"content": content}
+                        action_args={"content": content},
                     )
                     total_actions += 1
                     initial_action_count += 1
@@ -1232,9 +1256,7 @@ async def run_twitter_simulation(
         simulated_hour = (simulated_minutes // 60) % 24
         simulated_day = simulated_minutes // (60 * 24) + 1
 
-        active_agents = get_active_agents_for_round(
-            result.env, config, simulated_hour, round_num
-        )
+        active_agents = get_active_agents_for_round(result.env, config, simulated_hour, round_num)
 
         # 无论是否有活跃agent，都记录round开始
         if action_logger:
@@ -1250,19 +1272,17 @@ async def run_twitter_simulation(
         await result.env.step(actions)
 
         # 从数据库获取实际执行的动作并记录
-        actual_actions, last_rowid = fetch_new_actions_from_db(
-            db_path, last_rowid, agent_names
-        )
+        actual_actions, last_rowid = fetch_new_actions_from_db(db_path, last_rowid, agent_names)
 
         round_action_count = 0
         for action_data in actual_actions:
             if action_logger:
                 action_logger.log_action(
                     round_num=round_num + 1,
-                    agent_id=action_data['agent_id'],
-                    agent_name=action_data['agent_name'],
-                    action_type=action_data['action_type'],
-                    action_args=action_data['action_args']
+                    agent_id=action_data["agent_id"],
+                    agent_name=action_data["agent_name"],
+                    action_type=action_data["action_type"],
+                    action_args=action_data["action_args"],
                 )
                 total_actions += 1
                 round_action_count += 1
@@ -1272,7 +1292,9 @@ async def run_twitter_simulation(
 
         if (round_num + 1) % 20 == 0:
             progress = (round_num + 1) / total_rounds * 100
-            log_info(f"Day {simulated_day}, {simulated_hour:02d}:00 - Round {round_num + 1}/{total_rounds} ({progress:.1f}%)")
+            log_info(
+                f"Day {simulated_day}, {simulated_hour:02d}:00 - Round {round_num + 1}/{total_rounds} ({progress:.1f}%)"
+            )
 
     # 注意：不关闭环境，保留给Interview使用
 
@@ -1291,7 +1313,7 @@ async def run_reddit_simulation(
     simulation_dir: str,
     action_logger: PlatformActionLogger | None = None,
     main_logger: SimulationLogManager | None = None,
-    max_rounds: int | None = None
+    max_rounds: int | None = None,
 ) -> PlatformSimulation:
     """运行Reddit模拟
 
@@ -1333,7 +1355,7 @@ async def run_reddit_simulation(
     # 如果配置中没有某个 agent，则使用 OASIS 的默认名称
     for agent_id, agent in result.agent_graph.get_agents():
         if agent_id not in agent_names:
-            agent_names[agent_id] = getattr(agent, 'name', f'Agent_{agent_id}')
+            agent_names[agent_id] = getattr(agent, "name", f"Agent_{agent_id}")
 
     db_path = os.path.join(simulation_dir, "reddit_simulation.db")
     if os.path.exists(db_path):
@@ -1374,14 +1396,14 @@ async def run_reddit_simulation(
                 if agent in initial_actions:
                     if not isinstance(initial_actions[agent], list):
                         initial_actions[agent] = [initial_actions[agent]]
-                    initial_actions[agent].append(ManualAction(
-                        action_type=ActionType.CREATE_POST,
-                        action_args={"content": content}
-                    ))
+                    initial_actions[agent].append(
+                        ManualAction(
+                            action_type=ActionType.CREATE_POST, action_args={"content": content}
+                        )
+                    )
                 else:
                     initial_actions[agent] = ManualAction(
-                        action_type=ActionType.CREATE_POST,
-                        action_args={"content": content}
+                        action_type=ActionType.CREATE_POST, action_args={"content": content}
                     )
 
                 if action_logger:
@@ -1390,7 +1412,7 @@ async def run_reddit_simulation(
                         agent_id=agent_id,
                         agent_name=agent_names.get(agent_id, f"Agent_{agent_id}"),
                         action_type="CREATE_POST",
-                        action_args={"content": content}
+                        action_args={"content": content},
                     )
                     total_actions += 1
                     initial_action_count += 1
@@ -1431,9 +1453,7 @@ async def run_reddit_simulation(
         simulated_hour = (simulated_minutes // 60) % 24
         simulated_day = simulated_minutes // (60 * 24) + 1
 
-        active_agents = get_active_agents_for_round(
-            result.env, config, simulated_hour, round_num
-        )
+        active_agents = get_active_agents_for_round(result.env, config, simulated_hour, round_num)
 
         # 无论是否有活跃agent，都记录round开始
         if action_logger:
@@ -1449,19 +1469,17 @@ async def run_reddit_simulation(
         await result.env.step(actions)
 
         # 从数据库获取实际执行的动作并记录
-        actual_actions, last_rowid = fetch_new_actions_from_db(
-            db_path, last_rowid, agent_names
-        )
+        actual_actions, last_rowid = fetch_new_actions_from_db(db_path, last_rowid, agent_names)
 
         round_action_count = 0
         for action_data in actual_actions:
             if action_logger:
                 action_logger.log_action(
                     round_num=round_num + 1,
-                    agent_id=action_data['agent_id'],
-                    agent_name=action_data['agent_name'],
-                    action_type=action_data['action_type'],
-                    action_args=action_data['action_args']
+                    agent_id=action_data["agent_id"],
+                    agent_name=action_data["agent_name"],
+                    action_type=action_data["action_type"],
+                    action_args=action_data["action_args"],
                 )
                 total_actions += 1
                 round_action_count += 1
@@ -1471,7 +1489,9 @@ async def run_reddit_simulation(
 
         if (round_num + 1) % 20 == 0:
             progress = (round_num + 1) / total_rounds * 100
-            log_info(f"Day {simulated_day}, {simulated_hour:02d}:00 - Round {round_num + 1}/{total_rounds} ({progress:.1f}%)")
+            log_info(
+                f"Day {simulated_day}, {simulated_hour:02d}:00 - Round {round_num + 1}/{total_rounds} ({progress:.1f}%)"
+            )
 
     # 注意：不关闭环境，保留给Interview使用
 
@@ -1486,34 +1506,20 @@ async def run_reddit_simulation(
 
 
 async def main():
-    parser = argparse.ArgumentParser(description='OASIS双平台并行模拟')
+    parser = argparse.ArgumentParser(description="OASIS双平台并行模拟")
     parser.add_argument(
-        '--config',
-        type=str,
-        required=True,
-        help='配置文件路径 (simulation_config.json)'
+        "--config", type=str, required=True, help="配置文件路径 (simulation_config.json)"
+    )
+    parser.add_argument("--twitter-only", action="store_true", help="只运行Twitter模拟")
+    parser.add_argument("--reddit-only", action="store_true", help="只运行Reddit模拟")
+    parser.add_argument(
+        "--max-rounds", type=int, default=None, help="最大模拟轮数（可选，用于截断过长的模拟）"
     )
     parser.add_argument(
-        '--twitter-only',
-        action='store_true',
-        help='只运行Twitter模拟'
-    )
-    parser.add_argument(
-        '--reddit-only',
-        action='store_true',
-        help='只运行Reddit模拟'
-    )
-    parser.add_argument(
-        '--max-rounds',
-        type=int,
-        default=None,
-        help='最大模拟轮数（可选，用于截断过长的模拟）'
-    )
-    parser.add_argument(
-        '--no-wait',
-        action='store_true',
+        "--no-wait",
+        action="store_true",
         default=False,
-        help='模拟完成后立即关闭环境，不进入等待命令模式'
+        help="模拟完成后立即关闭环境，不进入等待命令模式",
     )
 
     args = parser.parse_args()
@@ -1546,8 +1552,8 @@ async def main():
     log_manager.info("=" * 60)
 
     time_config = config.get("time_config", {})
-    total_hours = time_config.get('total_simulation_hours', 72)
-    minutes_per_round = time_config.get('minutes_per_round', 30)
+    total_hours = time_config.get("total_simulation_hours", 72)
+    minutes_per_round = time_config.get("minutes_per_round", 30)
     config_total_rounds = (total_hours * 60) // minutes_per_round
 
     log_manager.info("模拟参数:")
@@ -1573,14 +1579,22 @@ async def main():
     reddit_result: PlatformSimulation | None = None
 
     if args.twitter_only:
-        twitter_result = await run_twitter_simulation(config, simulation_dir, twitter_logger, log_manager, args.max_rounds)
+        twitter_result = await run_twitter_simulation(
+            config, simulation_dir, twitter_logger, log_manager, args.max_rounds
+        )
     elif args.reddit_only:
-        reddit_result = await run_reddit_simulation(config, simulation_dir, reddit_logger, log_manager, args.max_rounds)
+        reddit_result = await run_reddit_simulation(
+            config, simulation_dir, reddit_logger, log_manager, args.max_rounds
+        )
     else:
         # 并行运行（每个平台使用独立的日志记录器）
         results = await asyncio.gather(
-            run_twitter_simulation(config, simulation_dir, twitter_logger, log_manager, args.max_rounds),
-            run_reddit_simulation(config, simulation_dir, reddit_logger, log_manager, args.max_rounds),
+            run_twitter_simulation(
+                config, simulation_dir, twitter_logger, log_manager, args.max_rounds
+            ),
+            run_reddit_simulation(
+                config, simulation_dir, reddit_logger, log_manager, args.max_rounds
+            ),
         )
         twitter_result, reddit_result = results
 
@@ -1602,7 +1616,7 @@ async def main():
             twitter_env=twitter_result.env if twitter_result else None,
             twitter_agent_graph=twitter_result.agent_graph if twitter_result else None,
             reddit_env=reddit_result.env if reddit_result else None,
-            reddit_agent_graph=reddit_result.agent_graph if reddit_result else None
+            reddit_agent_graph=reddit_result.agent_graph if reddit_result else None,
         )
         ipc_handler.update_status("alive")
 
@@ -1656,6 +1670,7 @@ def setup_signal_handlers(loop=None):
     2. 让程序有机会正常清理资源（关闭数据库、环境等）
     3. 然后才退出
     """
+
     def signal_handler(signum, frame):
         global _cleanup_done
         sig_name = "SIGTERM" if signum == signal.SIGTERM else "SIGINT"
@@ -1689,6 +1704,7 @@ if __name__ == "__main__":
         # 清理 multiprocessing 资源跟踪器（防止退出时的警告）
         try:
             from multiprocessing import resource_tracker
+
             resource_tracker._resource_tracker._stop()
         except Exception:
             pass  # noqa: S110

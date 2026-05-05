@@ -21,12 +21,13 @@ from ..utils.locale import get_locale, t
 from ..utils.logger import get_logger
 from ..utils.zep_paging import fetch_all_edges, fetch_all_nodes
 
-logger = get_logger('mirofish.zep_tools')
+logger = get_logger("mirofish.zep_tools")
 
 
 @dataclass
 class SearchResult:
     """搜索结果"""
+
     facts: list[str]
     edges: list[dict[str, Any]]
     nodes: list[dict[str, Any]]
@@ -39,7 +40,7 @@ class SearchResult:
             "edges": self.edges,
             "nodes": self.nodes,
             "query": self.query,
-            "total_count": self.total_count
+            "total_count": self.total_count,
         }
 
     def to_text(self) -> str:
@@ -57,6 +58,7 @@ class SearchResult:
 @dataclass
 class NodeInfo:
     """节点信息"""
+
     uuid: str
     name: str
     labels: list[str]
@@ -69,7 +71,7 @@ class NodeInfo:
             "name": self.name,
             "labels": self.labels,
             "summary": self.summary,
-            "attributes": self.attributes
+            "attributes": self.attributes,
         }
 
     def to_text(self) -> str:
@@ -81,6 +83,7 @@ class NodeInfo:
 @dataclass
 class EdgeInfo:
     """边信息"""
+
     uuid: str
     name: str
     fact: str
@@ -106,7 +109,7 @@ class EdgeInfo:
             "created_at": self.created_at,
             "valid_at": self.valid_at,
             "invalid_at": self.invalid_at,
-            "expired_at": self.expired_at
+            "expired_at": self.expired_at,
         }
 
     def to_text(self, include_temporal: bool = False) -> str:
@@ -141,6 +144,7 @@ class InsightForgeResult:
     深度洞察检索结果 (InsightForge)
     包含多个子问题的检索结果，以及综合分析
     """
+
     query: str
     simulation_requirement: str
     sub_queries: list[str]
@@ -165,7 +169,7 @@ class InsightForgeResult:
             "relationship_chains": self.relationship_chains,
             "total_facts": self.total_facts,
             "total_entities": self.total_entities,
-            "total_relationships": self.total_relationships
+            "total_relationships": self.total_relationships,
         }
 
     def to_text(self) -> str:
@@ -177,7 +181,7 @@ class InsightForgeResult:
             "\n### 预测数据统计",
             f"- 相关预测事实: {self.total_facts}条",
             f"- 涉及实体: {self.total_entities}个",
-            f"- 关系链: {self.total_relationships}条"
+            f"- 关系链: {self.total_relationships}条",
         ]
 
         # 子问题
@@ -190,16 +194,18 @@ class InsightForgeResult:
         if self.semantic_facts:
             text_parts.append("\n### 【关键事实】(请在报告中引用这些原文)")
             for i, fact in enumerate(self.semantic_facts, 1):
-                text_parts.append(f"{i}. \"{fact}\"")
+                text_parts.append(f'{i}. "{fact}"')
 
         # 实体洞察
         if self.entity_insights:
             text_parts.append("\n### 【核心实体】")
             for entity in self.entity_insights:
-                text_parts.append(f"- **{entity.get('name', '未知')}** ({entity.get('type', '实体')})")
-                if entity.get('summary'):
-                    text_parts.append(f"  摘要: \"{entity.get('summary')}\"")
-                if entity.get('related_facts'):
+                text_parts.append(
+                    f"- **{entity.get('name', '未知')}** ({entity.get('type', '实体')})"
+                )
+                if entity.get("summary"):
+                    text_parts.append(f'  摘要: "{entity.get("summary")}"')
+                if entity.get("related_facts"):
                     text_parts.append(f"  相关事实: {len(entity.get('related_facts', []))}条")
 
         # 关系链
@@ -217,6 +223,7 @@ class PanoramaResult:
     广度搜索结果 (Panorama)
     包含所有相关信息，包括过期内容
     """
+
     query: str
 
     # 全部节点
@@ -244,7 +251,7 @@ class PanoramaResult:
             "total_nodes": self.total_nodes,
             "total_edges": self.total_edges,
             "active_count": self.active_count,
-            "historical_count": self.historical_count
+            "historical_count": self.historical_count,
         }
 
     def to_text(self) -> str:
@@ -256,20 +263,20 @@ class PanoramaResult:
             f"- 总节点数: {self.total_nodes}",
             f"- 总边数: {self.total_edges}",
             f"- 当前有效事实: {self.active_count}条",
-            f"- 历史/过期事实: {self.historical_count}条"
+            f"- 历史/过期事实: {self.historical_count}条",
         ]
 
         # 当前有效的事实（完整输出，不截断）
         if self.active_facts:
             text_parts.append("\n### 【当前有效事实】(模拟结果原文)")
             for i, fact in enumerate(self.active_facts, 1):
-                text_parts.append(f"{i}. \"{fact}\"")
+                text_parts.append(f'{i}. "{fact}"')
 
         # 历史/过期事实（完整输出，不截断）
         if self.historical_facts:
             text_parts.append("\n### 【历史/过期事实】(演变过程记录)")
             for i, fact in enumerate(self.historical_facts, 1):
-                text_parts.append(f"{i}. \"{fact}\"")
+                text_parts.append(f'{i}. "{fact}"')
 
         # 关键实体（完整输出，不截断）
         if self.all_nodes:
@@ -284,6 +291,7 @@ class PanoramaResult:
 @dataclass
 class AgentInterview:
     """单个Agent的采访结果"""
+
     agent_name: str
     agent_role: str  # 角色类型（如：学生、教师、媒体等）
     agent_bio: str  # 简介
@@ -298,7 +306,7 @@ class AgentInterview:
             "agent_bio": self.agent_bio,
             "question": self.question,
             "response": self.response,
-            "key_quotes": self.key_quotes
+            "key_quotes": self.key_quotes,
         }
 
     def to_text(self) -> str:
@@ -311,25 +319,25 @@ class AgentInterview:
             text += "\n**关键引言:**\n"
             for quote in self.key_quotes:
                 # 清理各种引号
-                clean_quote = quote.replace('\u201c', '').replace('\u201d', '').replace('"', '')
-                clean_quote = clean_quote.replace('\u300c', '').replace('\u300d', '')
+                clean_quote = quote.replace("\u201c", "").replace("\u201d", "").replace('"', "")
+                clean_quote = clean_quote.replace("\u300c", "").replace("\u300d", "")
                 clean_quote = clean_quote.strip()
                 # 去掉开头的标点
-                while clean_quote and clean_quote[0] in '，,；;：:、。！？\n\r\t ':
+                while clean_quote and clean_quote[0] in "，,；;：:、。！？\n\r\t ":
                     clean_quote = clean_quote[1:]
                 # 过滤包含问题编号的垃圾内容（问题1-9）
                 skip = False
-                for d in '123456789':
-                    if f'\u95ee\u9898{d}' in clean_quote:
+                for d in "123456789":
+                    if f"\u95ee\u9898{d}" in clean_quote:
                         skip = True
                         break
                 if skip:
                     continue
                 # 截断过长内容（按句号截断，而非硬截断）
                 if len(clean_quote) > 150:
-                    dot_pos = clean_quote.find('\u3002', 80)
+                    dot_pos = clean_quote.find("\u3002", 80)
                     if dot_pos > 0:
-                        clean_quote = clean_quote[:dot_pos + 1]
+                        clean_quote = clean_quote[: dot_pos + 1]
                     else:
                         clean_quote = clean_quote[:147] + "..."
                 if clean_quote and len(clean_quote) >= 10:
@@ -343,6 +351,7 @@ class InterviewResult:
     采访结果 (Interview)
     包含多个模拟Agent的采访回答
     """
+
     interview_topic: str  # 采访主题
     interview_questions: list[str]  # 采访问题列表
 
@@ -369,7 +378,7 @@ class InterviewResult:
             "selection_reasoning": self.selection_reasoning,
             "summary": self.summary,
             "total_agents": self.total_agents,
-            "interviewed_count": self.interviewed_count
+            "interviewed_count": self.interviewed_count,
         }
 
     def to_text(self) -> str:
@@ -449,21 +458,30 @@ class ZepToolsService:
                 last_exception = e
                 if attempt < max_retries - 1:
                     logger.warning(
-                        t("console.zepRetryAttempt", operation=operation_name, attempt=attempt + 1, error=str(e)[:100], delay=f"{delay:.1f}")
+                        t(
+                            "console.zepRetryAttempt",
+                            operation=operation_name,
+                            attempt=attempt + 1,
+                            error=str(e)[:100],
+                            delay=f"{delay:.1f}",
+                        )
                     )
                     time.sleep(delay)
                     delay *= 2
                 else:
-                    logger.error(t("console.zepAllRetriesFailed", operation=operation_name, retries=max_retries, error=str(e)))
+                    logger.error(
+                        t(
+                            "console.zepAllRetriesFailed",
+                            operation=operation_name,
+                            retries=max_retries,
+                            error=str(e),
+                        )
+                    )
 
         raise last_exception
 
     def search_graph(
-        self,
-        graph_id: str,
-        query: str,
-        limit: int = 10,
-        scope: str = "edges"
+        self, graph_id: str, query: str, limit: int = 10, scope: str = "edges"
     ) -> SearchResult:
         """
         图谱语义搜索
@@ -490,9 +508,9 @@ class ZepToolsService:
                     query=query,
                     limit=limit,
                     scope=scope,
-                    reranker="cross_encoder"
+                    reranker="cross_encoder",
                 ),
-                operation_name=t("console.graphSearchOp", graphId=graph_id)
+                operation_name=t("console.graphSearchOp", graphId=graph_id),
             )
 
             facts = []
@@ -500,39 +518,39 @@ class ZepToolsService:
             nodes = []
 
             # 解析边搜索结果
-            if hasattr(search_results, 'edges') and search_results.edges:
+            if hasattr(search_results, "edges") and search_results.edges:
                 for edge in search_results.edges:
-                    if hasattr(edge, 'fact') and edge.fact:
+                    if hasattr(edge, "fact") and edge.fact:
                         facts.append(edge.fact)
-                    edges.append({
-                        "uuid": getattr(edge, 'uuid_', None) or getattr(edge, 'uuid', ''),
-                        "name": getattr(edge, 'name', ''),
-                        "fact": getattr(edge, 'fact', ''),
-                        "source_node_uuid": getattr(edge, 'source_node_uuid', ''),
-                        "target_node_uuid": getattr(edge, 'target_node_uuid', ''),
-                    })
+                    edges.append(
+                        {
+                            "uuid": getattr(edge, "uuid_", None) or getattr(edge, "uuid", ""),
+                            "name": getattr(edge, "name", ""),
+                            "fact": getattr(edge, "fact", ""),
+                            "source_node_uuid": getattr(edge, "source_node_uuid", ""),
+                            "target_node_uuid": getattr(edge, "target_node_uuid", ""),
+                        }
+                    )
 
             # 解析节点搜索结果
-            if hasattr(search_results, 'nodes') and search_results.nodes:
+            if hasattr(search_results, "nodes") and search_results.nodes:
                 for node in search_results.nodes:
-                    nodes.append({
-                        "uuid": getattr(node, 'uuid_', None) or getattr(node, 'uuid', ''),
-                        "name": getattr(node, 'name', ''),
-                        "labels": getattr(node, 'labels', []),
-                        "summary": getattr(node, 'summary', ''),
-                    })
+                    nodes.append(
+                        {
+                            "uuid": getattr(node, "uuid_", None) or getattr(node, "uuid", ""),
+                            "name": getattr(node, "name", ""),
+                            "labels": getattr(node, "labels", []),
+                            "summary": getattr(node, "summary", ""),
+                        }
+                    )
                     # 节点摘要也算作事实
-                    if hasattr(node, 'summary') and node.summary:
+                    if hasattr(node, "summary") and node.summary:
                         facts.append(f"[{node.name}]: {node.summary}")
 
             logger.info(t("console.searchComplete", count=len(facts)))
 
             return SearchResult(
-                facts=facts,
-                edges=edges,
-                nodes=nodes,
-                query=query,
-                total_count=len(facts)
+                facts=facts, edges=edges, nodes=nodes, query=query, total_count=len(facts)
             )
 
         except Exception as e:
@@ -541,11 +559,7 @@ class ZepToolsService:
             return self._local_search(graph_id, query, limit, scope)
 
     def _local_search(
-        self,
-        graph_id: str,
-        query: str,
-        limit: int = 10,
-        scope: str = "edges"
+        self, graph_id: str, query: str, limit: int = 10, scope: str = "edges"
     ) -> SearchResult:
         """
         本地关键词匹配搜索（作为Zep Search API的降级方案）
@@ -569,7 +583,11 @@ class ZepToolsService:
 
         # 提取查询关键词（简单分词）
         query_lower = query.lower()
-        keywords = [w.strip() for w in query_lower.replace(',', ' ').replace('，', ' ').split() if len(w.strip()) > 1]
+        keywords = [
+            w.strip()
+            for w in query_lower.replace(",", " ").replace("，", " ").split()
+            if len(w.strip()) > 1
+        ]
 
         def match_score(text: str) -> int:
             """计算文本与查询的匹配分数"""
@@ -602,13 +620,15 @@ class ZepToolsService:
                 for score, edge in scored_edges[:limit]:
                     if edge.fact:
                         facts.append(edge.fact)
-                    edges_result.append({
-                        "uuid": edge.uuid,
-                        "name": edge.name,
-                        "fact": edge.fact,
-                        "source_node_uuid": edge.source_node_uuid,
-                        "target_node_uuid": edge.target_node_uuid,
-                    })
+                    edges_result.append(
+                        {
+                            "uuid": edge.uuid,
+                            "name": edge.name,
+                            "fact": edge.fact,
+                            "source_node_uuid": edge.source_node_uuid,
+                            "target_node_uuid": edge.target_node_uuid,
+                        }
+                    )
 
             if scope in ["nodes", "both"]:
                 # 获取所有节点并匹配
@@ -622,12 +642,14 @@ class ZepToolsService:
                 scored_nodes.sort(key=lambda x: x[0], reverse=True)
 
                 for score, node in scored_nodes[:limit]:
-                    nodes_result.append({
-                        "uuid": node.uuid,
-                        "name": node.name,
-                        "labels": node.labels,
-                        "summary": node.summary,
-                    })
+                    nodes_result.append(
+                        {
+                            "uuid": node.uuid,
+                            "name": node.name,
+                            "labels": node.labels,
+                            "summary": node.summary,
+                        }
+                    )
                     if node.summary:
                         facts.append(f"[{node.name}]: {node.summary}")
 
@@ -637,11 +659,7 @@ class ZepToolsService:
             logger.error(t("console.localSearchFailed", error=str(e)))
 
         return SearchResult(
-            facts=facts,
-            edges=edges_result,
-            nodes=nodes_result,
-            query=query,
-            total_count=len(facts)
+            facts=facts, edges=edges_result, nodes=nodes_result, query=query, total_count=len(facts)
         )
 
     def get_all_nodes(self, graph_id: str) -> list[NodeInfo]:
@@ -660,14 +678,16 @@ class ZepToolsService:
 
         result = []
         for node in nodes:
-            node_uuid = getattr(node, 'uuid_', None) or getattr(node, 'uuid', None) or ""
-            result.append(NodeInfo(
-                uuid=str(node_uuid) if node_uuid else "",
-                name=node.name or "",
-                labels=node.labels or [],
-                summary=node.summary or "",
-                attributes=node.attributes or {}
-            ))
+            node_uuid = getattr(node, "uuid_", None) or getattr(node, "uuid", None) or ""
+            result.append(
+                NodeInfo(
+                    uuid=str(node_uuid) if node_uuid else "",
+                    name=node.name or "",
+                    labels=node.labels or [],
+                    summary=node.summary or "",
+                    attributes=node.attributes or {},
+                )
+            )
 
         logger.info(t("console.fetchedNodes", count=len(result)))
         return result
@@ -689,21 +709,21 @@ class ZepToolsService:
 
         result = []
         for edge in edges:
-            edge_uuid = getattr(edge, 'uuid_', None) or getattr(edge, 'uuid', None) or ""
+            edge_uuid = getattr(edge, "uuid_", None) or getattr(edge, "uuid", None) or ""
             edge_info = EdgeInfo(
                 uuid=str(edge_uuid) if edge_uuid else "",
                 name=edge.name or "",
                 fact=edge.fact or "",
                 source_node_uuid=edge.source_node_uuid or "",
-                target_node_uuid=edge.target_node_uuid or ""
+                target_node_uuid=edge.target_node_uuid or "",
             )
 
             # 添加时间信息
             if include_temporal:
-                edge_info.created_at = getattr(edge, 'created_at', None)
-                edge_info.valid_at = getattr(edge, 'valid_at', None)
-                edge_info.invalid_at = getattr(edge, 'invalid_at', None)
-                edge_info.expired_at = getattr(edge, 'expired_at', None)
+                edge_info.created_at = getattr(edge, "created_at", None)
+                edge_info.valid_at = getattr(edge, "valid_at", None)
+                edge_info.invalid_at = getattr(edge, "invalid_at", None)
+                edge_info.expired_at = getattr(edge, "expired_at", None)
 
             result.append(edge_info)
 
@@ -725,18 +745,18 @@ class ZepToolsService:
         try:
             node = self._call_with_retry(
                 func=lambda: self.client.graph.node.get(uuid_=node_uuid),
-                operation_name=t("console.fetchNodeDetailOp", uuid=node_uuid[:8])
+                operation_name=t("console.fetchNodeDetailOp", uuid=node_uuid[:8]),
             )
 
             if not node:
                 return None
 
             return NodeInfo(
-                uuid=getattr(node, 'uuid_', None) or getattr(node, 'uuid', ''),
+                uuid=getattr(node, "uuid_", None) or getattr(node, "uuid", ""),
                 name=node.name or "",
                 labels=node.labels or [],
                 summary=node.summary or "",
-                attributes=node.attributes or {}
+                attributes=node.attributes or {},
             )
         except Exception as e:
             logger.error(t("console.fetchNodeDetailFailed", error=str(e)))
@@ -774,11 +794,7 @@ class ZepToolsService:
             logger.warning(t("console.fetchNodeEdgesFailed", error=str(e)))
             return []
 
-    def get_entities_by_type(
-        self,
-        graph_id: str,
-        entity_type: str
-    ) -> list[NodeInfo]:
+    def get_entities_by_type(self, graph_id: str, entity_type: str) -> list[NodeInfo]:
         """
         按类型获取实体
 
@@ -802,11 +818,7 @@ class ZepToolsService:
         logger.info(t("console.foundEntitiesByType", count=len(filtered), type=entity_type))
         return filtered
 
-    def get_entity_summary(
-        self,
-        graph_id: str,
-        entity_name: str
-    ) -> dict[str, Any]:
+    def get_entity_summary(self, graph_id: str, entity_name: str) -> dict[str, Any]:
         """
         获取指定实体的关系摘要
 
@@ -822,11 +834,7 @@ class ZepToolsService:
         logger.info(t("console.fetchingEntitySummary", name=entity_name))
 
         # 先搜索该实体相关的信息
-        search_result = self.search_graph(
-            graph_id=graph_id,
-            query=entity_name,
-            limit=20
-        )
+        search_result = self.search_graph(graph_id=graph_id, query=entity_name, limit=20)
 
         # 尝试在所有节点中找到该实体
         all_nodes = self.get_all_nodes(graph_id)
@@ -846,7 +854,7 @@ class ZepToolsService:
             "entity_info": entity_node.to_dict() if entity_node else None,
             "related_facts": search_result.facts,
             "related_edges": [e.to_dict() for e in related_edges],
-            "total_relations": len(related_edges)
+            "total_relations": len(related_edges),
         }
 
     def get_graph_statistics(self, graph_id: str) -> dict[str, Any]:
@@ -881,14 +889,11 @@ class ZepToolsService:
             "total_nodes": len(nodes),
             "total_edges": len(edges),
             "entity_types": entity_types,
-            "relation_types": relation_types
+            "relation_types": relation_types,
         }
 
     def get_simulation_context(
-        self,
-        graph_id: str,
-        simulation_requirement: str,
-        limit: int = 30
+        self, graph_id: str, simulation_requirement: str, limit: int = 30
     ) -> dict[str, Any]:
         """
         获取模拟相关的上下文信息
@@ -907,9 +912,7 @@ class ZepToolsService:
 
         # 搜索与模拟需求相关的信息
         search_result = self.search_graph(
-            graph_id=graph_id,
-            query=simulation_requirement,
-            limit=limit
+            graph_id=graph_id, query=simulation_requirement, limit=limit
         )
 
         # 获取图谱统计
@@ -923,18 +926,16 @@ class ZepToolsService:
         for node in all_nodes:
             custom_labels = [l for l in node.labels if l not in ["Entity", "Node"]]
             if custom_labels:
-                entities.append({
-                    "name": node.name,
-                    "type": custom_labels[0],
-                    "summary": node.summary
-                })
+                entities.append(
+                    {"name": node.name, "type": custom_labels[0], "summary": node.summary}
+                )
 
         return {
             "simulation_requirement": simulation_requirement,
             "related_facts": search_result.facts,
             "graph_statistics": stats,
             "entities": entities[:limit],  # 限制数量
-            "total_entities": len(entities)
+            "total_entities": len(entities),
         }
 
     # ========== 核心检索工具（优化后） ==========
@@ -945,7 +946,7 @@ class ZepToolsService:
         query: str,
         simulation_requirement: str,
         report_context: str = "",
-        max_sub_queries: int = 5
+        max_sub_queries: int = 5,
     ) -> InsightForgeResult:
         """
         【InsightForge - 深度洞察检索】
@@ -970,9 +971,7 @@ class ZepToolsService:
         logger.info(t("console.insightForgeStart", query=query[:50]))
 
         result = InsightForgeResult(
-            query=query,
-            simulation_requirement=simulation_requirement,
-            sub_queries=[]
+            query=query, simulation_requirement=simulation_requirement, sub_queries=[]
         )
 
         # Step 1: 使用LLM生成子问题
@@ -980,7 +979,7 @@ class ZepToolsService:
             query=query,
             simulation_requirement=simulation_requirement,
             report_context=report_context,
-            max_queries=max_sub_queries
+            max_queries=max_sub_queries,
         )
         result.sub_queries = sub_queries
         logger.info(t("console.generatedSubQueries", count=len(sub_queries)))
@@ -992,10 +991,7 @@ class ZepToolsService:
 
         for sub_query in sub_queries:
             search_result = self.search_graph(
-                graph_id=graph_id,
-                query=sub_query,
-                limit=15,
-                scope="edges"
+                graph_id=graph_id, query=sub_query, limit=15, scope="edges"
             )
 
             for fact in search_result.facts:
@@ -1006,12 +1002,7 @@ class ZepToolsService:
             all_edges.extend(search_result.edges)
 
         # 对原始问题也进行搜索
-        main_search = self.search_graph(
-            graph_id=graph_id,
-            query=query,
-            limit=20,
-            scope="edges"
-        )
+        main_search = self.search_graph(graph_id=graph_id, query=query, limit=20, scope="edges")
         for fact in main_search.facts:
             if fact not in seen_facts:
                 all_facts.append(fact)
@@ -1024,8 +1015,8 @@ class ZepToolsService:
         entity_uuids = set()
         for edge_data in all_edges:
             if isinstance(edge_data, dict):
-                source_uuid = edge_data.get('source_node_uuid', '')
-                target_uuid = edge_data.get('target_node_uuid', '')
+                source_uuid = edge_data.get("source_node_uuid", "")
+                target_uuid = edge_data.get("target_node_uuid", "")
                 if source_uuid:
                     entity_uuids.add(source_uuid)
                 if target_uuid:
@@ -1043,21 +1034,22 @@ class ZepToolsService:
                 node = self.get_node_detail(uuid)
                 if node:
                     node_map[uuid] = node
-                    entity_type = next((l for l in node.labels if l not in ["Entity", "Node"]), "实体")
+                    entity_type = next(
+                        (l for l in node.labels if l not in ["Entity", "Node"]), "实体"
+                    )
 
                     # 获取该实体相关的所有事实（不截断）
-                    related_facts = [
-                        f for f in all_facts
-                        if node.name.lower() in f.lower()
-                    ]
+                    related_facts = [f for f in all_facts if node.name.lower() in f.lower()]
 
-                    entity_insights.append({
-                        "uuid": node.uuid,
-                        "name": node.name,
-                        "type": entity_type,
-                        "summary": node.summary,
-                        "related_facts": related_facts  # 完整输出，不截断
-                    })
+                    entity_insights.append(
+                        {
+                            "uuid": node.uuid,
+                            "name": node.name,
+                            "type": entity_type,
+                            "summary": node.summary,
+                            "related_facts": related_facts,  # 完整输出，不截断
+                        }
+                    )
             except Exception as e:
                 logger.debug(f"获取节点 {uuid} 失败: {e}")
                 continue
@@ -1069,12 +1061,16 @@ class ZepToolsService:
         relationship_chains = []
         for edge_data in all_edges:  # 处理所有边，不截断
             if isinstance(edge_data, dict):
-                source_uuid = edge_data.get('source_node_uuid', '')
-                target_uuid = edge_data.get('target_node_uuid', '')
-                relation_name = edge_data.get('name', '')
+                source_uuid = edge_data.get("source_node_uuid", "")
+                target_uuid = edge_data.get("target_node_uuid", "")
+                relation_name = edge_data.get("name", "")
 
-                source_name = node_map.get(source_uuid, NodeInfo('', '', [], '', {})).name or source_uuid[:8]
-                target_name = node_map.get(target_uuid, NodeInfo('', '', [], '', {})).name or target_uuid[:8]
+                source_name = (
+                    node_map.get(source_uuid, NodeInfo("", "", [], "", {})).name or source_uuid[:8]
+                )
+                target_name = (
+                    node_map.get(target_uuid, NodeInfo("", "", [], "", {})).name or target_uuid[:8]
+                )
 
                 chain = f"{source_name} --[{relation_name}]--> {target_name}"
                 if chain not in relationship_chains:
@@ -1083,7 +1079,14 @@ class ZepToolsService:
         result.relationship_chains = relationship_chains
         result.total_relationships = len(relationship_chains)
 
-        logger.info(t("console.insightForgeComplete", facts=result.total_facts, entities=result.total_entities, relationships=result.total_relationships))
+        logger.info(
+            t(
+                "console.insightForgeComplete",
+                facts=result.total_facts,
+                entities=result.total_entities,
+                relationships=result.total_relationships,
+            )
+        )
         return result
 
     def _generate_sub_queries(
@@ -1091,7 +1094,7 @@ class ZepToolsService:
         query: str,
         simulation_requirement: str,
         report_context: str = "",
-        max_queries: int = 5
+        max_queries: int = 5,
     ) -> list[str]:
         """
         使用LLM生成子问题
@@ -1120,9 +1123,9 @@ class ZepToolsService:
             response = self.llm.chat_json(
                 messages=[
                     {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt}
+                    {"role": "user", "content": user_prompt},
                 ],
-                temperature=0.3
+                temperature=0.3,
             )
 
             sub_queries = response.get("sub_queries", [])
@@ -1132,19 +1135,12 @@ class ZepToolsService:
         except Exception as e:
             logger.warning(t("console.generateSubQueriesFailed", error=str(e)))
             # 降级：返回基于原问题的变体
-            return [
-                query,
-                f"{query} 的主要参与者",
-                f"{query} 的原因和影响",
-                f"{query} 的发展过程"
-            ][:max_queries]
+            return [query, f"{query} 的主要参与者", f"{query} 的原因和影响", f"{query} 的发展过程"][
+                :max_queries
+            ]
 
     def panorama_search(
-        self,
-        graph_id: str,
-        query: str,
-        include_expired: bool = True,
-        limit: int = 50
+        self, graph_id: str, query: str, include_expired: bool = True, limit: int = 50
     ) -> PanoramaResult:
         """
         【PanoramaSearch - 广度搜索】
@@ -1189,8 +1185,12 @@ class ZepToolsService:
                 continue
 
             # 为事实添加实体名称
-            node_map.get(edge.source_node_uuid, NodeInfo('', '', [], '', {})).name or edge.source_node_uuid[:8]
-            node_map.get(edge.target_node_uuid, NodeInfo('', '', [], '', {})).name or edge.target_node_uuid[:8]
+            node_map.get(
+                edge.source_node_uuid, NodeInfo("", "", [], "", {})
+            ).name or edge.source_node_uuid[:8]
+            node_map.get(
+                edge.target_node_uuid, NodeInfo("", "", [], "", {})
+            ).name or edge.target_node_uuid[:8]
 
             # 判断是否过期/失效
             is_historical = edge.is_expired or edge.is_invalid
@@ -1207,7 +1207,11 @@ class ZepToolsService:
 
         # 基于查询进行相关性排序
         query_lower = query.lower()
-        keywords = [w.strip() for w in query_lower.replace(',', ' ').replace('，', ' ').split() if len(w.strip()) > 1]
+        keywords = [
+            w.strip()
+            for w in query_lower.replace(",", " ").replace("，", " ").split()
+            if len(w.strip()) > 1
+        ]
 
         def relevance_score(fact: str) -> int:
             fact_lower = fact.lower()
@@ -1228,15 +1232,16 @@ class ZepToolsService:
         result.active_count = len(active_facts)
         result.historical_count = len(historical_facts)
 
-        logger.info(t("console.panoramaSearchComplete", active=result.active_count, historical=result.historical_count))
+        logger.info(
+            t(
+                "console.panoramaSearchComplete",
+                active=result.active_count,
+                historical=result.historical_count,
+            )
+        )
         return result
 
-    def quick_search(
-        self,
-        graph_id: str,
-        query: str,
-        limit: int = 10
-    ) -> SearchResult:
+    def quick_search(self, graph_id: str, query: str, limit: int = 10) -> SearchResult:
         """
         【QuickSearch - 简单搜索】
 
@@ -1256,12 +1261,7 @@ class ZepToolsService:
         logger.info(t("console.quickSearchStart", query=query[:50]))
 
         # 直接调用现有的search_graph方法
-        result = self.search_graph(
-            graph_id=graph_id,
-            query=query,
-            limit=limit,
-            scope="edges"
-        )
+        result = self.search_graph(graph_id=graph_id, query=query, limit=limit, scope="edges")
 
         logger.info(t("console.quickSearchComplete", count=result.total_count))
         return result
@@ -1272,7 +1272,7 @@ class ZepToolsService:
         interview_requirement: str,
         simulation_requirement: str = "",
         max_agents: int = 5,
-        custom_questions: list[str] = None
+        custom_questions: list[str] = None,
     ) -> InterviewResult:
         """
         【InterviewAgents - 深度采访】
@@ -1306,8 +1306,7 @@ class ZepToolsService:
         logger.info(t("console.interviewAgentsStart", requirement=interview_requirement[:50]))
 
         result = InterviewResult(
-            interview_topic=interview_requirement,
-            interview_questions=custom_questions or []
+            interview_topic=interview_requirement, interview_questions=custom_questions or []
         )
 
         # Step 1: 读取人设文件
@@ -1326,24 +1325,34 @@ class ZepToolsService:
             profiles=profiles,
             interview_requirement=interview_requirement,
             simulation_requirement=simulation_requirement,
-            max_agents=max_agents
+            max_agents=max_agents,
         )
 
         result.selected_agents = selected_agents
         result.selection_reasoning = selection_reasoning
-        logger.info(t("console.selectedAgentsForInterview", count=len(selected_agents), indices=selected_indices))
+        logger.info(
+            t(
+                "console.selectedAgentsForInterview",
+                count=len(selected_agents),
+                indices=selected_indices,
+            )
+        )
 
         # Step 3: 生成采访问题（如果没有提供）
         if not result.interview_questions:
             result.interview_questions = self._generate_interview_questions(
                 interview_requirement=interview_requirement,
                 simulation_requirement=simulation_requirement,
-                selected_agents=selected_agents
+                selected_agents=selected_agents,
             )
-            logger.info(t("console.generatedInterviewQuestions", count=len(result.interview_questions)))
+            logger.info(
+                t("console.generatedInterviewQuestions", count=len(result.interview_questions))
+            )
 
         # 将问题合并为一个采访prompt
-        combined_prompt = "\n".join([f"{i+1}. {q}" for i, q in enumerate(result.interview_questions)])
+        combined_prompt = "\n".join(
+            [f"{i + 1}. {q}" for i, q in enumerate(result.interview_questions)]
+        )
 
         # 添加优化前缀，约束Agent回复格式
         INTERVIEW_PROMPT_PREFIX = (
@@ -1364,11 +1373,13 @@ class ZepToolsService:
             # 构建批量采访列表（不指定platform，双平台采访）
             interviews_request = []
             for agent_idx in selected_indices:
-                interviews_request.append({
-                    "agent_id": agent_idx,
-                    "prompt": optimized_prompt  # 使用优化后的prompt
-                    # 不指定platform，API会在twitter和reddit两个平台都采访
-                })
+                interviews_request.append(
+                    {
+                        "agent_id": agent_idx,
+                        "prompt": optimized_prompt,  # 使用优化后的prompt
+                        # 不指定platform，API会在twitter和reddit两个平台都采访
+                    }
+                )
 
             logger.info(t("console.callingBatchInterviewApi", count=len(interviews_request)))
 
@@ -1377,10 +1388,16 @@ class ZepToolsService:
                 simulation_id=simulation_id,
                 interviews=interviews_request,
                 platform=None,  # 不指定platform，双平台采访
-                timeout=180.0   # 双平台需要更长超时
+                timeout=180.0,  # 双平台需要更长超时
             )
 
-            logger.info(t("console.interviewApiReturned", count=api_result.get('interviews_count', 0), success=api_result.get('success')))
+            logger.info(
+                t(
+                    "console.interviewApiReturned",
+                    count=api_result.get("interviews_count", 0),
+                    success=api_result.get("success"),
+                )
+            )
 
             # 检查API调用是否成功
             if not api_result.get("success", False):
@@ -1414,35 +1431,39 @@ class ZepToolsService:
                 # 始终输出双平台标记
                 twitter_text = twitter_response if twitter_response else "（该平台未获得回复）"
                 reddit_text = reddit_response if reddit_response else "（该平台未获得回复）"
-                response_text = f"【Twitter平台回答】\n{twitter_text}\n\n【Reddit平台回答】\n{reddit_text}"
+                response_text = (
+                    f"【Twitter平台回答】\n{twitter_text}\n\n【Reddit平台回答】\n{reddit_text}"
+                )
 
                 # 提取关键引言（从两个平台的回答中）
                 import re
+
                 combined_responses = f"{twitter_response} {reddit_response}"
 
                 # 清理响应文本：去掉标记、编号、Markdown 等干扰
-                clean_text = re.sub(r'#{1,6}\s+', '', combined_responses)
-                clean_text = re.sub(r'\{[^}]*tool_name[^}]*\}', '', clean_text)
-                clean_text = re.sub(r'[*_`|>~\-]{2,}', '', clean_text)
-                clean_text = re.sub(r'问题\d+[：:]\s*', '', clean_text)
-                clean_text = re.sub(r'【[^】]+】', '', clean_text)
+                clean_text = re.sub(r"#{1,6}\s+", "", combined_responses)
+                clean_text = re.sub(r"\{[^}]*tool_name[^}]*\}", "", clean_text)
+                clean_text = re.sub(r"[*_`|>~\-]{2,}", "", clean_text)
+                clean_text = re.sub(r"问题\d+[：:]\s*", "", clean_text)
+                clean_text = re.sub(r"【[^】]+】", "", clean_text)
 
                 # 策略1（主）: 提取完整的有实质内容的句子
-                sentences = re.split(r'[。！？]', clean_text)
+                sentences = re.split(r"[。！？]", clean_text)
                 meaningful = [
-                    s.strip() for s in sentences
+                    s.strip()
+                    for s in sentences
                     if 20 <= len(s.strip()) <= 150
-                    and not re.match(r'^[\s\W，,；;：:、]+', s.strip())
-                    and not s.strip().startswith(('{', '问题'))
+                    and not re.match(r"^[\s\W，,；;：:、]+", s.strip())
+                    and not s.strip().startswith(("{", "问题"))
                 ]
                 meaningful.sort(key=len, reverse=True)
                 key_quotes = [s + "。" for s in meaningful[:3]]
 
                 # 策略2（补充）: 正确配对的中文引号「」内长文本
                 if not key_quotes:
-                    paired = re.findall(r'\u201c([^\u201c\u201d]{15,100})\u201d', clean_text)
-                    paired += re.findall(r'\u300c([^\u300c\u300d]{15,100})\u300d', clean_text)
-                    key_quotes = [q for q in paired if not re.match(r'^[，,；;：:、]', q)][:3]
+                    paired = re.findall(r"\u201c([^\u201c\u201d]{15,100})\u201d", clean_text)
+                    paired += re.findall(r"\u300c([^\u300c\u300d]{15,100})\u300d", clean_text)
+                    key_quotes = [q for q in paired if not re.match(r"^[，,；;：:、]", q)][:3]
 
                 interview = AgentInterview(
                     agent_name=agent_name,
@@ -1450,7 +1471,7 @@ class ZepToolsService:
                     agent_bio=agent_bio[:1000],  # 扩大bio长度限制
                     question=combined_prompt,
                     response=response_text,
-                    key_quotes=key_quotes[:5]
+                    key_quotes=key_quotes[:5],
                 )
                 result.interviews.append(interview)
 
@@ -1464,6 +1485,7 @@ class ZepToolsService:
         except Exception as e:
             logger.error(t("console.interviewApiCallException", error=e))
             import traceback
+
             logger.error(traceback.format_exc())
             result.summary = f"采访过程发生错误：{str(e)}"
             return result
@@ -1471,8 +1493,7 @@ class ZepToolsService:
         # Step 6: 生成采访摘要
         if result.interviews:
             result.summary = self._generate_interview_summary(
-                interviews=result.interviews,
-                interview_requirement=interview_requirement
+                interviews=result.interviews, interview_requirement=interview_requirement
             )
 
         logger.info(t("console.interviewAgentsComplete", count=result.interviewed_count))
@@ -1481,22 +1502,23 @@ class ZepToolsService:
     @staticmethod
     def _clean_tool_call_response(response: str) -> str:
         """清理 Agent 回复中的 JSON 工具调用包裹，提取实际内容"""
-        if not response or not response.strip().startswith('{'):
+        if not response or not response.strip().startswith("{"):
             return response
         text = response.strip()
-        if 'tool_name' not in text[:80]:
+        if "tool_name" not in text[:80]:
             return response
         import re as _re
+
         try:
             data = json.loads(text)
-            if isinstance(data, dict) and 'arguments' in data:
-                for key in ('content', 'text', 'body', 'message', 'reply'):
-                    if key in data['arguments']:
-                        return str(data['arguments'][key])
+            if isinstance(data, dict) and "arguments" in data:
+                for key in ("content", "text", "body", "message", "reply"):
+                    if key in data["arguments"]:
+                        return str(data["arguments"][key])
         except (json.JSONDecodeError, KeyError, TypeError):
             match = _re.search(r'"content"\s*:\s*"((?:[^"\\]|\\.)*)"', text)
             if match:
-                return match.group(1).replace('\\n', '\n').replace('\\"', '"')
+                return match.group(1).replace("\\n", "\n").replace('\\"', '"')
         return response
 
     def _load_agent_profiles(self, simulation_id: str) -> list[dict[str, Any]]:
@@ -1506,8 +1528,7 @@ class ZepToolsService:
 
         # 构建人设文件路径
         sim_dir = os.path.join(
-            os.path.dirname(__file__),
-            f'../../uploads/simulations/{simulation_id}'
+            os.path.dirname(__file__), f"../../uploads/simulations/{simulation_id}"
         )
 
         profiles = []
@@ -1516,7 +1537,7 @@ class ZepToolsService:
         reddit_profile_path = os.path.join(sim_dir, "reddit_profiles.json")
         if os.path.exists(reddit_profile_path):
             try:
-                with open(reddit_profile_path, encoding='utf-8') as f:
+                with open(reddit_profile_path, encoding="utf-8") as f:
                     profiles = json.load(f)
                 logger.info(t("console.loadedRedditProfiles", count=len(profiles)))
                 return profiles
@@ -1527,17 +1548,19 @@ class ZepToolsService:
         twitter_profile_path = os.path.join(sim_dir, "twitter_profiles.csv")
         if os.path.exists(twitter_profile_path):
             try:
-                with open(twitter_profile_path, encoding='utf-8') as f:
+                with open(twitter_profile_path, encoding="utf-8") as f:
                     reader = csv.DictReader(f)
                     for row in reader:
                         # CSV格式转换为统一格式
-                        profiles.append({
-                            "realname": row.get("name", ""),
-                            "username": row.get("username", ""),
-                            "bio": row.get("description", ""),
-                            "persona": row.get("user_char", ""),
-                            "profession": "未知"
-                        })
+                        profiles.append(
+                            {
+                                "realname": row.get("name", ""),
+                                "username": row.get("username", ""),
+                                "bio": row.get("description", ""),
+                                "persona": row.get("user_char", ""),
+                                "profession": "未知",
+                            }
+                        )
                 logger.info(t("console.loadedTwitterProfiles", count=len(profiles)))
                 return profiles
             except Exception as e:
@@ -1550,7 +1573,7 @@ class ZepToolsService:
         profiles: list[dict[str, Any]],
         interview_requirement: str,
         simulation_requirement: str,
-        max_agents: int
+        max_agents: int,
     ) -> tuple:
         """
         使用LLM选择要采访的Agent
@@ -1570,7 +1593,7 @@ class ZepToolsService:
                 "name": profile.get("realname", profile.get("username", f"Agent_{i}")),
                 "profession": profile.get("profession", "未知"),
                 "bio": profile.get("bio", "")[:200],
-                "interested_topics": profile.get("interested_topics", [])
+                "interested_topics": profile.get("interested_topics", []),
             }
             agent_summaries.append(summary)
 
@@ -1603,9 +1626,9 @@ class ZepToolsService:
             response = self.llm.chat_json(
                 messages=[
                     {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt}
+                    {"role": "user", "content": user_prompt},
                 ],
-                temperature=0.3
+                temperature=0.3,
             )
 
             selected_indices = response.get("selected_indices", [])[:max_agents]
@@ -1632,7 +1655,7 @@ class ZepToolsService:
         self,
         interview_requirement: str,
         simulation_requirement: str,
-        selected_agents: list[dict[str, Any]]
+        selected_agents: list[dict[str, Any]],
     ) -> list[str]:
         """使用LLM生成采访问题"""
 
@@ -1654,7 +1677,7 @@ class ZepToolsService:
 
 模拟背景：{simulation_requirement if simulation_requirement else "未提供"}
 
-采访对象角色：{', '.join(agent_roles)}
+采访对象角色：{", ".join(agent_roles)}
 
 请生成3-5个采访问题。"""
 
@@ -1662,9 +1685,9 @@ class ZepToolsService:
             response = self.llm.chat_json(
                 messages=[
                     {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt}
+                    {"role": "user", "content": user_prompt},
                 ],
-                temperature=0.5
+                temperature=0.5,
             )
 
             return response.get("questions", [f"关于{interview_requirement}，您有什么看法？"])
@@ -1674,13 +1697,11 @@ class ZepToolsService:
             return [
                 f"关于{interview_requirement}，您的观点是什么？",
                 "这件事对您或您所代表的群体有什么影响？",
-                "您认为应该如何解决或改进这个问题？"
+                "您认为应该如何解决或改进这个问题？",
             ]
 
     def _generate_interview_summary(
-        self,
-        interviews: list[AgentInterview],
-        interview_requirement: str
+        self, interviews: list[AgentInterview], interview_requirement: str
     ) -> str:
         """生成采访摘要"""
 
@@ -1690,9 +1711,15 @@ class ZepToolsService:
         # 收集所有采访内容
         interview_texts = []
         for interview in interviews:
-            interview_texts.append(f"【{interview.agent_name}（{interview.agent_role}）】\n{interview.response[:500]}")
+            interview_texts.append(
+                f"【{interview.agent_name}（{interview.agent_role}）】\n{interview.response[:500]}"
+            )
 
-        quote_instruction = "引用受访者原话时使用中文引号「」" if get_locale() == 'zh' else 'Use quotation marks "" when quoting interviewees'
+        quote_instruction = (
+            "引用受访者原话时使用中文引号「」"
+            if get_locale() == "zh"
+            else 'Use quotation marks "" when quoting interviewees'
+        )
         system_prompt = f"""你是一个专业的新闻编辑。请根据多位受访者的回答，生成一份采访摘要。
 
 摘要要求：
@@ -1720,14 +1747,16 @@ class ZepToolsService:
             summary = self.llm.chat(
                 messages=[
                     {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt}
+                    {"role": "user", "content": user_prompt},
                 ],
                 temperature=0.3,
-                max_tokens=800
+                max_tokens=800,
             )
             return summary
 
         except Exception as e:
             logger.warning(t("console.generateInterviewSummaryFailed", error=e))
             # 降级：简单拼接
-            return f"共采访了{len(interviews)}位受访者，包括：" + "、".join([i.agent_name for i in interviews])
+            return f"共采访了{len(interviews)}位受访者，包括：" + "、".join(
+                [i.agent_name for i in interviews]
+            )

@@ -16,14 +16,14 @@ logger = logging.getLogger(__name__)
 def _to_pascal_case(name: str) -> str:
     """将任意格式的名称转换为 PascalCase（如 'works_for' -> 'WorksFor', 'person' -> 'Person'）"""
     # 按非字母数字字符分割
-    parts = re.split(r'[^a-zA-Z0-9]+', name)
+    parts = re.split(r"[^a-zA-Z0-9]+", name)
     # 再按 camelCase 边界分割（如 'camelCase' -> ['camel', 'Case']）
     words = []
     for part in parts:
-        words.extend(re.sub(r'([a-z])([A-Z])', r'\1_\2', part).split('_'))
+        words.extend(re.sub(r"([a-z])([A-Z])", r"\1_\2", part).split("_"))
     # 每个词首字母大写，过滤空串
-    result = ''.join(word.capitalize() for word in words if word)
-    return result if result else 'Unknown'
+    result = "".join(word.capitalize() for word in words if word)
+    return result if result else "Unknown"
 
 
 # 本体生成的系统提示词
@@ -186,7 +186,7 @@ class OntologyGenerator:
         self,
         document_texts: list[str],
         simulation_requirement: str,
-        additional_context: str | None = None
+        additional_context: str | None = None,
     ) -> dict[str, Any]:
         """
         生成本体定义
@@ -201,24 +201,18 @@ class OntologyGenerator:
         """
         # 构建用户消息
         user_message = self._build_user_message(
-            document_texts,
-            simulation_requirement,
-            additional_context
+            document_texts, simulation_requirement, additional_context
         )
 
         lang_instruction = get_language_instruction()
         system_prompt = f"{ONTOLOGY_SYSTEM_PROMPT}\n\n{lang_instruction}\nIMPORTANT: Entity type names MUST be in English PascalCase (e.g., 'PersonEntity', 'MediaOrganization'). Relationship type names MUST be in English UPPER_SNAKE_CASE (e.g., 'WORKS_FOR'). Attribute names MUST be in English snake_case. Only description fields and analysis_summary should use the specified language above."
         messages = [
             {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_message}
+            {"role": "user", "content": user_message},
         ]
 
         # 调用LLM
-        result = self.llm_client.chat_json(
-            messages=messages,
-            temperature=0.3,
-            max_tokens=16384
-        )
+        result = self.llm_client.chat_json(messages=messages, temperature=0.3, max_tokens=16384)
 
         # 验证和后处理
         result = self._validate_and_process(result)
@@ -229,10 +223,7 @@ class OntologyGenerator:
     MAX_TEXT_LENGTH_FOR_LLM = 50000
 
     def _build_user_message(
-        self,
-        document_texts: list[str],
-        simulation_requirement: str,
-        additional_context: str | None
+        self, document_texts: list[str], simulation_requirement: str, additional_context: str | None
     ) -> str:
         """构建用户消息"""
 
@@ -242,7 +233,7 @@ class OntologyGenerator:
 
         # 如果文本超过5万字，截断（仅影响传给LLM的内容，不影响图谱构建）
         if len(combined_text) > self.MAX_TEXT_LENGTH_FOR_LLM:
-            combined_text = combined_text[:self.MAX_TEXT_LENGTH_FOR_LLM]
+            combined_text = combined_text[: self.MAX_TEXT_LENGTH_FOR_LLM]
             combined_text += f"\n\n...(原文共{original_length}字，已截取前{self.MAX_TEXT_LENGTH_FOR_LLM}字用于本体分析)..."
 
         message = f"""## 模拟需求
@@ -294,7 +285,9 @@ class OntologyGenerator:
                 original_name = entity["name"]
                 entity["name"] = _to_pascal_case(original_name)
                 if entity["name"] != original_name:
-                    logger.warning(f"Entity type name '{original_name}' auto-converted to '{entity['name']}'")
+                    logger.warning(
+                        f"Entity type name '{original_name}' auto-converted to '{entity['name']}'"
+                    )
                 entity_name_map[original_name] = entity["name"]
             if "attributes" not in entity:
                 entity["attributes"] = []
@@ -311,7 +304,9 @@ class OntologyGenerator:
                 original_name = edge["name"]
                 edge["name"] = original_name.upper()
                 if edge["name"] != original_name:
-                    logger.warning(f"Edge type name '{original_name}' auto-converted to '{edge['name']}'")
+                    logger.warning(
+                        f"Edge type name '{original_name}' auto-converted to '{edge['name']}'"
+                    )
             # 修正 source_targets 中的实体名称引用，与转换后的 PascalCase 保持一致
             for st in edge.get("source_targets", []):
                 if st.get("source") in entity_name_map:
@@ -347,9 +342,9 @@ class OntologyGenerator:
             "description": "Any individual person not fitting other specific person types.",
             "attributes": [
                 {"name": "full_name", "type": "text", "description": "Full name of the person"},
-                {"name": "role", "type": "text", "description": "Role or occupation"}
+                {"name": "role", "type": "text", "description": "Role or occupation"},
             ],
-            "examples": ["ordinary citizen", "anonymous netizen"]
+            "examples": ["ordinary citizen", "anonymous netizen"],
         }
 
         organization_fallback = {
@@ -357,9 +352,9 @@ class OntologyGenerator:
             "description": "Any organization not fitting other specific organization types.",
             "attributes": [
                 {"name": "org_name", "type": "text", "description": "Name of the organization"},
-                {"name": "org_type", "type": "text", "description": "Type of organization"}
+                {"name": "org_type", "type": "text", "description": "Type of organization"},
             ],
-            "examples": ["small business", "community group"]
+            "examples": ["small business", "community group"],
         }
 
         # 检查是否已有兜底类型
@@ -409,16 +404,16 @@ class OntologyGenerator:
         """
         code_lines = [
             '"""',
-            '自定义实体类型定义',
-            '由MiroFish自动生成，用于社会舆论模拟',
+            "自定义实体类型定义",
+            "由MiroFish自动生成，用于社会舆论模拟",
             '"""',
-            '',
-            'from pydantic import Field',
-            'from zep_cloud.external_clients.ontology import EntityModel, EntityText, EdgeModel',
-            '',
-            '',
-            '# ============== 实体类型定义 ==============',
-            '',
+            "",
+            "from pydantic import Field",
+            "from zep_cloud.external_clients.ontology import EntityModel, EntityText, EdgeModel",
+            "",
+            "",
+            "# ============== 实体类型定义 ==============",
+            "",
         ]
 
         # 生成实体类型
@@ -426,7 +421,7 @@ class OntologyGenerator:
             name = entity["name"]
             desc = entity.get("description", f"A {name} entity.")
 
-            code_lines.append(f'class {name}(EntityModel):')
+            code_lines.append(f"class {name}(EntityModel):")
             code_lines.append(f'    """{desc}"""')
 
             attrs = entity.get("attributes", [])
@@ -434,27 +429,27 @@ class OntologyGenerator:
                 for attr in attrs:
                     attr_name = attr["name"]
                     attr_desc = attr.get("description", attr_name)
-                    code_lines.append(f'    {attr_name}: EntityText = Field(')
+                    code_lines.append(f"    {attr_name}: EntityText = Field(")
                     code_lines.append(f'        description="{attr_desc}",')
-                    code_lines.append('        default=None')
-                    code_lines.append('    )')
+                    code_lines.append("        default=None")
+                    code_lines.append("    )")
             else:
-                code_lines.append('    pass')
+                code_lines.append("    pass")
 
-            code_lines.append('')
-            code_lines.append('')
+            code_lines.append("")
+            code_lines.append("")
 
-        code_lines.append('# ============== 关系类型定义 ==============')
-        code_lines.append('')
+        code_lines.append("# ============== 关系类型定义 ==============")
+        code_lines.append("")
 
         # 生成关系类型
         for edge in ontology.get("edge_types", []):
             name = edge["name"]
             # 转换为PascalCase类名
-            class_name = ''.join(word.capitalize() for word in name.split('_'))
+            class_name = "".join(word.capitalize() for word in name.split("_"))
             desc = edge.get("description", f"A {name} relationship.")
 
-            code_lines.append(f'class {class_name}(EdgeModel):')
+            code_lines.append(f"class {class_name}(EdgeModel):")
             code_lines.append(f'    """{desc}"""')
 
             attrs = edge.get("attributes", [])
@@ -462,45 +457,46 @@ class OntologyGenerator:
                 for attr in attrs:
                     attr_name = attr["name"]
                     attr_desc = attr.get("description", attr_name)
-                    code_lines.append(f'    {attr_name}: EntityText = Field(')
+                    code_lines.append(f"    {attr_name}: EntityText = Field(")
                     code_lines.append(f'        description="{attr_desc}",')
-                    code_lines.append('        default=None')
-                    code_lines.append('    )')
+                    code_lines.append("        default=None")
+                    code_lines.append("    )")
             else:
-                code_lines.append('    pass')
+                code_lines.append("    pass")
 
-            code_lines.append('')
-            code_lines.append('')
+            code_lines.append("")
+            code_lines.append("")
 
         # 生成类型字典
-        code_lines.append('# ============== 类型配置 ==============')
-        code_lines.append('')
-        code_lines.append('ENTITY_TYPES = {')
+        code_lines.append("# ============== 类型配置 ==============")
+        code_lines.append("")
+        code_lines.append("ENTITY_TYPES = {")
         for entity in ontology.get("entity_types", []):
             name = entity["name"]
             code_lines.append(f'    "{name}": {name},')
-        code_lines.append('}')
-        code_lines.append('')
-        code_lines.append('EDGE_TYPES = {')
+        code_lines.append("}")
+        code_lines.append("")
+        code_lines.append("EDGE_TYPES = {")
         for edge in ontology.get("edge_types", []):
             name = edge["name"]
-            class_name = ''.join(word.capitalize() for word in name.split('_'))
+            class_name = "".join(word.capitalize() for word in name.split("_"))
             code_lines.append(f'    "{name}": {class_name},')
-        code_lines.append('}')
-        code_lines.append('')
+        code_lines.append("}")
+        code_lines.append("")
 
         # 生成边的source_targets映射
-        code_lines.append('EDGE_SOURCE_TARGETS = {')
+        code_lines.append("EDGE_SOURCE_TARGETS = {")
         for edge in ontology.get("edge_types", []):
             name = edge["name"]
             source_targets = edge.get("source_targets", [])
             if source_targets:
-                st_list = ', '.join([
-                    f'{{"source": "{st.get("source", "Entity")}", "target": "{st.get("target", "Entity")}"}}'
-                    for st in source_targets
-                ])
+                st_list = ", ".join(
+                    [
+                        f'{{"source": "{st.get("source", "Entity")}", "target": "{st.get("target", "Entity")}"}}'
+                        for st in source_targets
+                    ]
+                )
                 code_lines.append(f'    "{name}": [{st_list}],')
-        code_lines.append('}')
+        code_lines.append("}")
 
-        return '\n'.join(code_lines)
-
+        return "\n".join(code_lines)

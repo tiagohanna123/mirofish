@@ -1,6 +1,7 @@
 """
 Pytest configuration for MiroFish backend smoke tests.
 """
+
 import os
 
 import pytest
@@ -24,10 +25,12 @@ def app():
         ZEP_API_KEY = "test-zep-key"
 
     app_instance = create_app(TestConfig)
-    app_instance.config.update({
-        "TESTING": True,
-        "DEBUG": False,
-    })
+    app_instance.config.update(
+        {
+            "TESTING": True,
+            "DEBUG": False,
+        }
+    )
     yield app_instance
 
 
