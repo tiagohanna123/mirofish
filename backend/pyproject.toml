@@ -29,7 +29,7 @@ oasis = [
     "camel-ai==0.2.78",
 ]
 zep = [
-    "zep-cloud==3.13.0",
+    "zep-cloud==3.25.0",
 ]
 dev = [
     "pytest>=8.0.0",
